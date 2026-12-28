@@ -6,7 +6,9 @@ Retronomicon is a C++17 game engine workspace. The goal is portable graphics acr
 
 ## Build and test
 
-On the original workstation CMake is outside the default PATH. If still present, use `export PATH=/tmp/retro-wiki-tools/cmake/data/bin:$PATH`.
+Requires CMake 3.15 or newer and a C++17 compiler. On Debian or Ubuntu, the SDL and OpenGL drivers also need the window system headers: `libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxinerama-dev libgl-dev`. Without them SDL still builds, but fails at startup with "No available video device". Add `-DGLFW_BUILD_WAYLAND=OFF` for OpenGL if the Wayland headers are missing.
+
+The first workstation kept CMake, X11 headers, and the ARM64 toolchain in `/tmp/retro-*`. Do not expect them on another machine.
 
 ```sh
 git submodule update --init --recursive   # fresh clone
@@ -68,15 +70,28 @@ The engine, each driver, audio, the gameplay modules, and the wiki are submodule
 
 Inspect each affected submodule's branch before committing, since some check out detached. The last checkout used `remove_sdl` for the engine, `main` for SDL and OpenGL, and `master` for the wiki. Push submodule commits first, then commit their updated references on workspace `main`. Avoid `git_push.sh`: it runs `git add -A`, commits, and pushes across several repositories. Keep build directories and device logs out of Git.
 
-## Current work: graphics refactor
+## Current work: Phase 7 hardware check
 
-The [graphics plan](wiki/Retronomicon-Graphic-refactor-plan.md) tracks phases. At workspace commit `30f803c`, phases 0–6 were complete. Phase 8 has been finished since, so only **Phase 7 needs work: one physical ArkOS run**.
+The [graphics plan](wiki/Retronomicon-Graphic-refactor-plan.md) tracks phases. Phases 0–6 and 8 are complete on SDL and OpenGL, and the plan's [phase 8 breakdown](wiki/Retronomicon-Graphic-refactor-plan.md#phase-8-breakdown) explains how the parts fit together. High-DPI output is untested. **Phase 7 still needs one run on physical ARM64 hardware.**
 
-**Phase 7.** No handheld or matching SDK was available during the last session. The Ubuntu AArch64 build references `GLIBC_2.43` and `GLIBCXX_3.4.32`, and its successful QEMU run establishes software rendering only. Temporary SDK files under `/tmp/retro-arm-sdk` target Ubuntu.
+- The ArkOS handheld is dead (power chip), so do not plan around it or suggest reflashing it.
+- The user has a handheld running muOS (MustardOS), which can stand in. Its model, muOS version, glibc, SDL version, and graphics driver are not known yet. Ask for the model and version. Record any result as muOS on that model, not as ArkOS.
+- The ARM64 build passed all tests, `graphics-verification`, and the staged `--device` demo under QEMU with SDL's software renderer. It was built with Ubuntu's GCC 15 toolchain and needs `GLIBC_2.43`, so it will probably not start on handheld firmware.
 
-1. Obtain the device model, firmware, display access, and matching compiler and sysroot. Follow [Stage the SDL demo for ARM64 Linux](README.md#stage-the-sdl-demo-for-arm64-linux) in a fresh build directory. The package uses the device's shared SDL2.
-2. Copy the entire `build-device/device/` directory to the handheld. From its parent directory in a display session, run `sh device/run-device.sh > graphics.log 2>&1`.
-3. Watch the five-second fullscreen demo. Confirm that the 800 × 450 scene preserves its aspect ratio, the logo stays centered, and the shadow appears behind it. A successful exit alone cannot confirm the image.
-4. Record the model, firmware, OS, CPU, SDL version, video driver, renderer, resolution, and visual result in the status document and wiki. Keep Phase 7 partial until hardware verification passes.
+### Next step: Docker cross-build (proposed, not built yet)
 
-**Phase 8** (statistics, resizing, logical resolution, clipping, cameras, batching) is complete on SDL and OpenGL. The plan's [phase 8 breakdown](wiki/Retronomicon-Graphic-refactor-plan.md#phase-8-breakdown) explains how the parts fit together. High-DPI output is untested.
+The aim is to test everything except the real device on any x86-64 PC with Docker.
+
+1. Add an image based on Debian 11 (glibc 2.31) with CMake, `crossbuild-essential-arm64`, and `qemu-user`. Cross-compile inside the x86-64 container and run the results with `qemu-aarch64 -L /usr/aarch64-linux-gnu`. This avoids registering binfmt handlers on the host. glibc 2.31 is a cautious guess until the muOS version is known.
+2. Add one script that builds the package from [Stage the SDL demo for ARM64 Linux](README.md#stage-the-sdl-demo-for-arm64-linux), then runs the test suites, `graphics-verification`, and `graphics-demo --device` under QEMU. Use `SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software`, and put the build's `lib/` in the target's `LD_LIBRARY_PATH`. Setting `CMAKE_CROSSCOMPILING_EMULATOR` runs the test suites during the build.
+3. Try common handheld output sizes such as 640 × 480 and 720 × 720. The dummy driver reports 1024 × 768, so this needs a new option in the demo or verifier.
+4. Fail if `readelf -V` shows that the packaged demo needs a newer `GLIBC` or `GLIBCXX` than the target provides.
+
+This cannot prove the handheld's GPU driver, screen, buttons, or speed.
+
+### Finish on the device
+
+1. Build against a toolchain or sysroot no newer than the device's libraries. The package uses the device's own shared SDL2.
+2. Copy the entire `device/` directory to the handheld. From its parent directory in a session with display access, run `sh device/run-device.sh > graphics.log 2>&1`. Starting it from the muOS menu needs a launcher script, which does not exist yet.
+3. Watch the five-second fullscreen demo. The 800 × 450 scene must keep its aspect ratio, with the logo centered and the shadow behind it. A successful exit alone cannot confirm the image, so ask for a photo.
+4. Record the model, firmware, OS, CPU, SDL version, video driver, renderer, resolution, and visual result in the status document and wiki. Keep Phase 7 partial until this passes.
