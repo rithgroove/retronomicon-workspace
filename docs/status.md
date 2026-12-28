@@ -212,10 +212,20 @@ folder for muOS ([instructions](../README.md#package-the-sdl-demo-for-muos)).
 | Packaged five-second `--device` demo, dummy video | Passed at 1024 × 768 |
 | Runtime requirements | `GLIBC_2.27`, SDL2, and no `libstdc++` |
 
-An ARM64 SDL2 library in the [muOS sources](https://github.com/MustardOS/internal) needs
-`GLIBC_2.38`, so current releases should be able to load this package. The launcher
-follows the muOS 2601 application format and has only run against a mock of it.
-**The run on a physical handheld is still open.**
+On 28 December 2026 the package was also checked against files from the official
+[muOS 2612 SUPERNOVA image](https://github.com/MustardOS/release/releases/tag/2612_SUPERNOVA_LFM)
+for the RG35XX-H, after verifying the image's checksum.
+
+| Question | Result |
+| --- | --- |
+| Is its glibc new enough? | Yes. The image has 2.44. |
+| Does the ARM64 package run with its libraries? | Yes, under QEMU, with the image's glibc and SDL 2.32.10. Video was offscreen or dummy. |
+| Does it work with muOS's default SDL? | **Unknown.** This is a customized 2.28.5 whose only video driver is `mali`. The demo loads with no missing symbols, but emulation has no display for it. |
+| Does muOS list and start the package? | Yes, in the muOS menu on a PC with an x86-64 build of the demo ([`run-muos-pc.sh`](../README.md#preview-the-demo-in-the-muos-menu-on-a-pc)). The 800 × 450 scene was centered and undistorted at 640 × 480. |
+
+If the handheld shows a black screen, check the default SDL and its `mali` driver first.
+**The run on a physical handheld is still open.** Its model and muOS version are not known
+yet, so these results may not apply to it.
 
 ## Important Boundaries
 
