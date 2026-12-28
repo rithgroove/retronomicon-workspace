@@ -142,6 +142,40 @@ TEST_CASE("A frame owns queued textures and applies opacity once", "[graphics]")
     REQUIRE(renderer.events == expected);
 }
 
+TEST_CASE("Frame statistics count work after sorting", "[graphics][statistics]") {
+    RecordingRenderer renderer;
+    RenderingServer server(renderer);
+    REQUIRE(server.statistics().submittedCommands == 0);
+    const TexturePtr textures[] = {std::make_shared<TestTexture>(), std::make_shared<TestTexture>()};
+    const auto drawFrame = [&](bool separateLayers) {
+        server.beginFrame();
+        server.submit({}); // Commands without a texture are dropped.
+        for (int i = 0; i < 6; ++i) {
+            DrawCommand command;
+            command.texture = textures[i % 2];
+            command.tint = Color(1, 1, 1, 0.5f);
+            command.layer = separateLayers ? i % 2 : 0;
+            server.submit(command);
+        }
+        server.endFrame();
+    };
+
+    drawFrame(false);
+    REQUIRE(server.statistics().submittedCommands == 6);
+    REQUIRE(server.statistics().rendererCalls == 6);
+    REQUIRE(server.statistics().textureChanges == 6);
+    drawFrame(true);
+    REQUIRE(server.statistics().rendererCalls == 6);
+    REQUIRE(server.statistics().textureChanges == 2);
+
+    server.beginFrame();
+    REQUIRE(server.statistics().submittedCommands == 6);
+    server.endFrame();
+    REQUIRE(server.statistics().submittedCommands == 0);
+    REQUIRE(server.statistics().rendererCalls == 0);
+    REQUIRE(server.statistics().textureChanges == 0);
+}
+
 TEST_CASE("Texture cache reuses a font atlas until cleared", "[graphics]") {
     Factory factory;
     TextureManager manager(factory);

@@ -84,6 +84,27 @@ framebuffer tolerances, the ARM64 software renderer produced label peaks
 of 255 and 140 and zero crop, rotation, or combined-alpha mismatches.
 All 25 workspace tests passed on native Linux and under AArch64 QEMU.
 
+## Phase 8 graphics extensions
+
+**8.1 Frame statistics.** `RenderingServer::statistics()` reports the last completed
+frame. The baseline draws 2,000 sprites from two textures at 800 × 450 with vsync
+off, using RelWithDebInfo builds on Linux x86-64 (Core Ultra 7 255H, Intel graphics,
+Mesa 26.2.4, X11). Times are the range of three runs, each the median of 300 frames.
+
+| Driver | Order | Renderer calls | Texture changes | Frame time |
+| --- | --- | --- | --- | --- |
+| SDL 2.24.2 (OpenGL renderer) | Sorted by layer | 2,000 | 2 | 0.51–0.58 ms |
+| SDL 2.24.2 (OpenGL renderer) | Interleaved | 2,000 | 2,000 | 1.33–1.43 ms |
+| OpenGL | Sorted by layer | 2,000 | 2 | 1.85–2.10 ms |
+| OpenGL | Interleaved | 2,000 | 2,000 | 2.01–2.33 ms |
+
+Frame time is wall time on the CPU, including queueing and presentation. It does not
+isolate GPU time. Reproduce it with the [benchmark commands](../README.md#measure-drawing-cost).
+
+**8.2 Output size.** Both drivers follow the window's drawable size. `graphics-verification`
+resizes its window from 320 × 224 to 480 × 160 and found zero mismatched pixels on
+each driver. High-DPI output has not been tested on a scaled display.
+
 ## Important Boundaries
 
 - The core engine owns scene traversal and orchestration. The shared graphics library exposes `Retronomicon::Graphics` and depends on `Retronomicon::Core`.

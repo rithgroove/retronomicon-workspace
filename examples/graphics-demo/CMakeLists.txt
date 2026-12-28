@@ -12,7 +12,7 @@ foreach(target IN ITEMS graphics-demo graphics-verification)
     endif()
 endforeach()
 target_compile_definitions(graphics-demo PRIVATE
-    DEMO_LOGO="${RETRONOMICON_EXAMPLE_ASSET_DIR}/image/retronomicon_logo_v2.png")
+    DEMO_IMAGES="${RETRONOMICON_EXAMPLE_ASSET_DIR}/image/")
 target_compile_definitions(graphics-verification PRIVATE
     TEST_FONT="${RETRONOMICON_EXAMPLE_ASSET_DIR}/font/manaspc.ttf")
 if(RETRONOMICON_GRAPHICS_BACKEND STREQUAL "SDL")

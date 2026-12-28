@@ -207,8 +207,22 @@ cmake --build build-demo-gl --target graphics-verification
 
 Each run exits with a nonzero status if label opacity, cropped texture sampling,
 off-center rotation, or combined tint and opacity falls outside tolerance.
+The target also resizes its window and checks the corners of the new output.
+It needs 100% display scaling.
 Omit the PPM path to skip saving the frame. Each driver compares its 50% label
 to its own opaque label because font rasterization differs between drivers.
+
+### Measure drawing cost
+
+Draw a fixed scene of small sprites with vsync off and print the frame statistics
+and median frame time. The default count is 2,000. Add `--interleaved` to change
+texture on every sprite. Configure with `-DCMAKE_BUILD_TYPE=RelWithDebInfo` and
+run one benchmark at a time.
+
+```sh
+./build-demo-sdl/bin/graphics-demo --sprites 2000
+./build-demo-gl/bin/graphics-demo --sprites 2000 --interleaved
+```
 
 ### Queue a component draw
 

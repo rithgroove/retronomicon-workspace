@@ -36,6 +36,9 @@ public:
 
     /**
      * @brief Clear the screen (usually called before drawing each frame).
+     *
+     * Drivers also pick up a changed output size here, so getWidth() and
+     * getHeight() stay constant until the next clear.
      */
     virtual void clear() = 0;
 
@@ -93,12 +96,13 @@ public:
     // ------------------------------------------------------------
 
     /**
-     * @return The width of the render surface (e.g., window width).
+     * @return The width of the drawing area in the units used by renderQuad.
+     * This is output pixels, which can exceed the window size on high-DPI displays.
      */
     virtual int getWidth() const = 0;
 
     /**
-     * @return The height of the render surface (e.g., window height).
+     * @return The height of the drawing area. See getWidth().
      */
     virtual int getHeight() const = 0;
 };

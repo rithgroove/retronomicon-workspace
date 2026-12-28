@@ -18,10 +18,12 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
+#include <thread>
 #include <vector>
 
 namespace {
@@ -53,10 +55,12 @@ using Font = opengl::asset::OpenGLFontAsset;
 class CaptureRenderer : public Driver {
 public:
     using Driver::Driver;
-    std::vector<Pixel> frame = std::vector<Pixel>(width * height);
+    std::vector<Pixel> frame;
 
     void show() override {
         // Read before presentation. The back buffer is undefined after swapping.
+        const int width = getWidth(), height = getHeight();
+        frame.resize(width * height);
 #ifdef DEMO_SDL
         SDL_Rect area{0, 0, width, height};
         if (SDL_RenderReadPixels(getRawRenderer(), &area, SDL_PIXELFORMAT_RGBA32,
@@ -134,6 +138,58 @@ bool verify(const std::vector<Pixel>& frame) {
               << ", combined alpha=" << alphaErrors << '\n';
     return peak >= 254 && labelError <= 2 && !cropErrors && !rotationErrors && !alphaErrors;
 }
+// Resize the live window, wait for the driver to notice, then check that
+// geometry still maps one unit to one pixel up to every edge.
+template <typename Resize>
+bool verifyResize(CaptureRenderer& renderer, const graphics::TexturePtr& texture, Resize resize) {
+    const int oldWidth = renderer.getWidth(), oldHeight = renderer.getHeight();
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+    resize();
+    do {
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+#ifdef DEMO_SDL
+        SDL_PumpEvents();
+#else
+        glfwPollEvents();
+#endif
+        renderer.clear();
+    } while ((renderer.getWidth() == oldWidth || renderer.getHeight() == oldHeight) &&
+             std::chrono::steady_clock::now() < deadline);
+    const int w = renderer.getWidth(), h = renderer.getHeight();
+    if (w == oldWidth || h == oldHeight) {
+        std::cout << "Resize: the output size did not change\n";
+        return false;
+    }
+
+    constexpr int size = 16;
+    graphics::renderer::RenderingServer server(renderer);
+    server.beginFrame();
+    for (int x : {0, w - size})
+        for (int y : {0, h - size})
+            server.submit({texture, Rect(1, 1, 1, 1), Rect(x, y, size, size)});
+    server.endFrame();
+    if (renderer.getWidth() != w || renderer.getHeight() != h) {
+        std::cout << "Resize: the output size changed again during the check\n";
+        return false;
+    }
+
+    int errors = 0;
+    for (int y = 0; y < h; ++y) {
+        for (int x = 0; x < w; ++x) {
+            const bool corner = (x < size || x >= w - size) && (y < size || y >= h - size);
+            const Pixel& expected = corner ? red : background;
+            for (int c = 0; c < 3; ++c) {
+                if (std::abs(renderer.frame[y * w + x][c] - expected[c]) > 1) {
+                    ++errors;
+                    break;
+                }
+            }
+        }
+    }
+    std::cout << "Resize " << oldWidth << 'x' << oldHeight << " to " << w << 'x' << h
+              << ": mismatched pixels=" << errors << '\n';
+    return errors == 0;
+}
 } // namespace
 
 int main(int argc, char** argv) try {
@@ -157,6 +213,8 @@ int main(int argc, char** argv) try {
     auto texture = std::make_shared<opengl::graphics::OpenGLTexture>(
         reinterpret_cast<const unsigned char*>(atlas), 4, 4, 4);
 #endif
+    if (renderer.getWidth() != width || renderer.getHeight() != height)
+        throw std::runtime_error("The pixel checks need a 320 x 224 output. Use 100% display scaling.");
     graphics::renderer::RenderingServer server(renderer);
     server.beginFrame();
     submitLabels(server, factory);
@@ -174,7 +232,16 @@ int main(int argc, char** argv) try {
         output.close();
         if (!output) throw std::runtime_error("Could not save frame");
     }
-    return verify(renderer.frame) ? 0 : 1;
+    const bool drawingPassed = verify(renderer.frame);
+    // Grow one axis and shrink the other so a stale projection cannot pass.
+    const bool resizePassed = verifyResize(renderer, texture, [&] {
+#ifdef DEMO_SDL
+        SDL_SetWindowSize(window.getSDLWindow(), 480, 160);
+#else
+        glfwSetWindowSize(window.getGLFWwindow(), 480, 160);
+#endif
+    });
+    return drawingPassed && resizePassed ? 0 : 1;
 } catch (const std::exception& error) {
     std::cerr << "graphics-verification: " << error.what() << '\n';
     return 1;
