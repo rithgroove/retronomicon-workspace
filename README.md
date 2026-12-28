@@ -9,6 +9,7 @@ should happen next, see `docs/status.md`.
 ## Layout
 
 - `retronomicon/`: backend-neutral engine core, public interfaces, and tests.
+- `retronomicon/core/` contains the independent math and asset library.
 - `retronomicon-graphics/` provides shared drawing commands, the rendering server, and texture caching.
 - `drivers/graphics/sdl/`: SDL window, renderer, texture, font asset, and raw input backend.
 - `drivers/graphics/opengl/`: OpenGL/GLFW window, renderer, texture, font asset, and raw input backend.
@@ -77,6 +78,25 @@ Supported values are:
 
 - `RETRONOMICON_GRAPHICS_BACKEND`: `NONE`, `SDL`, `OPENGL`, `VULKAN`, `DIRECTX`
 - `RETRONOMICON_AUDIO_BACKEND`: `NONE`, `SDL_MIXER`, `OPENAL`, `XAUDIO2`
+
+## Build core and graphics independently
+
+The C++17 target `Retronomicon::Core` provides math and asset loading.
+`Retronomicon::Graphics` links it publicly. These builds omit the ECS,
+game loop, and platform drivers. Core needs the bundled stb headers.
+The graphics tests also use the bundled Catch2 checkout.
+
+```sh
+cmake -S retronomicon/core -B build-foundation
+cmake --build build-foundation --target retronomicon-core
+cmake -S retronomicon-graphics -B build-graphics
+cmake --build build-graphics
+(cd build-graphics && ctest --output-on-failure)
+```
+
+Pass `-DBUILD_TESTING=OFF` to the standalone graphics configuration to skip
+Catch2. Existing includes such as `retronomicon/asset/image_asset.h` and
+`retronomicon/math/vec2.h` still work.
 
 ## Cross-compile for AArch64 Linux
 

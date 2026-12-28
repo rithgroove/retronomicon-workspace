@@ -7,7 +7,8 @@ graphics, audio, and gameplay modules.
 
 | Area | Target | Status |
 | --- | --- | --- |
-| Core | `retronomicon` | Builds and runs Catch2 tests. |
+| Math and assets | `Retronomicon::Core` | Builds independently from `retronomicon/core/`. |
+| Engine | `retronomicon` | Builds and runs Catch2 tests. |
 | Conversation data | `retronomicon-conversation` | Builds, validates JSON, and has traversal tests. |
 | Conversation console | `conversation-console` | Builds and runs without graphics/audio backends. |
 | Shared graphics | `retronomicon-graphics` | Stable draw ordering, frame submission, and a per-context texture cache. |
@@ -42,9 +43,18 @@ The cross-build used Ubuntu's ARM64 runtime. Verify ABI compatibility with
 the intended ArkOS sysroot and run the graphics demo on hardware before
 claiming device support. See [cross-build instructions](../README.md#cross-compile-for-aarch64-linux).
 
+## Phase 2 dependency checks
+
+The [standalone builds](../README.md#build-core-and-graphics-independently)
+compile the foundation and shared graphics without the ECS or runtime.
+The graphics test link includes the graphics, core, math, and Catch2 archives.
+All four standalone graphics tests passed. The full workspace passed 20 tests
+on native Linux and under AArch64 QEMU, including a new test that exercises
+compiled math and image loader code through the graphics target.
+
 ## Important Boundaries
 
-- The core engine owns scene traversal and orchestration. The shared graphics library exposes `Retronomicon::Graphics` and depends on the engine math target.
+- The core engine owns scene traversal and orchestration. The shared graphics library exposes `Retronomicon::Graphics` and depends on `Retronomicon::Core`.
 - The demo uses the queued rendering path. ECS components still use the immediate renderer API.
 - The engine submodule expects the workspace graphics library. When configuring the engine separately, set `RETRONOMICON_GRAPHICS_SOURCE_DIR` if the library is outside its default sibling directory.
 - Graphics backends own windows, rendering, textures, font assets, and raw input.

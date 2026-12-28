@@ -1,8 +1,11 @@
 #include <catch2/catch_test_macros.hpp>
+#include <stdexcept>
 
 #include "retronomicon/asset/font_asset.h"
+#include "retronomicon/asset/image_asset.h"
 #include "retronomicon/graphics/renderer/rendering_server.h"
 #include "retronomicon/graphics/texture/texture_manager.h"
+#include "retronomicon/math/vector_point_extensions.h"
 
 namespace {
 using namespace retronomicon;
@@ -52,6 +55,17 @@ public:
     }
     std::vector<std::string> events;
 };
+
+TEST_CASE("Graphics links core geometry and image loading without the engine", "[graphics][core]") {
+    // Exercise out-of-line symbols from both libraries through Graphics alone.
+    const math::Point point(4, 6);
+    const Vec2 offset(3, -2);
+    REQUIRE(point + offset == math::Point(7, 4));
+    REQUIRE(point - offset == math::Point(1, 8));
+    REQUIRE((offset + point).x == 7);
+    REQUIRE((offset - point).y == -8);
+    REQUIRE_THROWS_AS(asset::ImageAsset(""), std::runtime_error);
+}
 
 TEST_CASE("Draws sort by layer then depth and preserve ties", "[graphics]") {
     RenderQueue queue;

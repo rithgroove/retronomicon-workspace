@@ -25,6 +25,7 @@ option(RETRONOMICON_BUILD_CONVERSATION_EXAMPLE "Build the backend-neutral conver
 enable_testing()
 include(retronomicon/cmake/RetronomiconTests.cmake)
 
+add_subdirectory(retronomicon/core retronomicon_core_build)
 add_subdirectory(retronomicon-graphics)
 add_subdirectory(retronomicon retronomicon_build)
 add_subdirectory(retronomicon-graphics/tests)
