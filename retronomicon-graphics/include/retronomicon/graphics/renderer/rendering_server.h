@@ -54,6 +54,10 @@ public:
     void endFrame();
 
     // The last completed frame. Unchanged while the next one is being collected.
+    /// The part of the world that the current view shows, from its top-left corner.
+    /// Renderables can use it to skip what is out of sight.
+    Rect visibleArea() const;
+
     const FrameStatistics& statistics() const { return m_statistics; }
 
 private:

@@ -146,6 +146,44 @@ bool verify(const std::vector<Pixel>& frame) {
               << ", combined alpha=" << alphaErrors << '\n';
     return peak >= 254 && labelError <= 2 && !cropErrors && !rotationErrors && !alphaErrors;
 }
+// Mirrored quads keep their place, also when they are rotated.
+bool verifyFlip(CaptureRenderer& renderer, graphics::renderer::RenderingServer& server,
+                const graphics::TexturePtr& texture) {
+    server.beginFrame();
+    graphics::renderer::DrawCommand quad{texture, Rect(1, 1, 2, 2), Rect(16, 52, 64, 32)};
+    server.submit(quad);
+    quad.flipX = true;
+    quad.destination = Rect(96, 52, 64, 32);
+    server.submit(quad);
+    quad.destination = Rect({220, 52}, {0.25f, 0.75f}, 64, 32);
+    quad.rotation = 90;
+    server.submit(quad);
+    server.endFrame();
+    const int w = renderer.getWidth();
+    int errors = 0;
+    for (int y = 0; y < renderer.getHeight(); ++y) {
+        for (int x = 0; x < w; ++x) {
+            Pixel expected = background;
+            if (x >= 16 && x < 80 && y >= 52 && y < 84) {
+                expected = atlas[5 + (x >= 48) + 4 * (y >= 68)];
+            } else if (x >= 96 && x < 160 && y >= 52 && y < 84) {
+                expected = atlas[5 + (x < 128) + 4 * (y >= 68)];
+            } else if (x >= 212 && x < 244 && y >= 36 && y < 100) {
+                // Turned clockwise after mirroring: right becomes top, top becomes right.
+                expected = atlas[5 + (y < 68) + 4 * (x < 228)];
+            }
+            for (int c = 0; c < 3; ++c) {
+                if (std::abs(renderer.frame[y * w + x][c] - expected[c]) > 1) {
+                    ++errors;
+                    break;
+                }
+            }
+        }
+    }
+    std::cout << "Mirrored quads: mismatched pixels=" << errors << '\n';
+    return errors == 0;
+}
+
 // Letters of different heights must stand on one line.
 bool verifyBaseline(CaptureRenderer& renderer, graphics::renderer::RenderingServer& server,
                     const std::shared_ptr<graphics::ITextureFactory>& factory) {
@@ -408,6 +446,30 @@ bool verifySeams(CaptureRenderer& renderer, graphics::renderer::RenderingServer&
     }
     return report("Panel seams at fractional zoom", gaps);
 }
+// Edges of a crop on the exact centre of a pixel must not show its neighbours in the atlas.
+bool verifyBleeding(CaptureRenderer& renderer, graphics::renderer::RenderingServer& server,
+                    const graphics::TexturePtr& texture) {
+    int errors = 0;
+    for (int shift = 0; shift < 8; ++shift) {
+        server.beginFrame();
+        // Odd positions end on half a pixel at this zoom.
+        server.beginView({{0, 0}, 1.5f});
+        for (int row = 0; row < 5; ++row) {
+            for (int column = 0; column < 8; ++column) {
+                graphics::renderer::DrawCommand tile{texture, Rect(1, 1, 1, 1),
+                                                     Rect(5 + shift + column * 35, 5 + shift + row * 35, 32, 32)};
+                tile.flipX = column % 2;
+                server.submit(tile);
+            }
+        }
+        server.endFrame();
+        errors += countErrors(renderer, [&](int x, int y) {
+            const Pixel pixel = renderer.frame[y * renderer.getWidth() + x];
+            return pixel == background ? background : red;
+        });
+    }
+    return report("Atlas neighbours at tile edges", errors);
+}
 // A close request must end the engine loop through the driver's input class.
 template <typename Close>
 bool verifyQuit(std::shared_ptr<input::RawInput> rawInput, Close close) {
@@ -499,6 +561,8 @@ int main(int argc, char** argv) try {
     const bool blendPassed = verifyTransparency(renderer, server, texture);
     const bool seamsPassed = verifySeams(renderer, server, texture);
     const bool baselinePassed = verifyBaseline(renderer, server, factory);
+    const bool bleedingPassed = verifyBleeding(renderer, server, texture);
+    const bool flipPassed = verifyFlip(renderer, server, texture);
     // Nothing above may leave a viewport or clip behind.
     const bool resetPassed = verifyCorners(renderer, server, texture);
 #ifdef DEMO_SDL
@@ -513,7 +577,8 @@ int main(int argc, char** argv) try {
     });
 #endif
     return quitPassed && drawingPassed && cornersPassed && pillarPassed && letterPassed && clipPassed &&
-           viewsPassed && blendPassed && seamsPassed && baselinePassed && resetPassed ? 0 : 1;
+           viewsPassed && blendPassed && seamsPassed && baselinePassed && flipPassed &&
+           bleedingPassed && resetPassed ? 0 : 1;
 } catch (const std::exception& error) {
     std::cerr << "graphics-verification: " << error.what() << '\n';
     return 1;

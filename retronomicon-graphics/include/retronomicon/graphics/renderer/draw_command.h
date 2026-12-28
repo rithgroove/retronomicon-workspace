@@ -20,6 +20,8 @@ struct DrawCommand {
     std::optional<math::Rect> clip;
     // Set by RenderingServer. Later views draw over earlier ones.
     int view = 0;
+    // Mirrors the image left to right inside destination. Rotation is applied afterwards.
+    bool flipX = false;
 };
 
 } // namespace retronomicon::graphics::renderer

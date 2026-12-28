@@ -418,3 +418,45 @@ TEST_CASE("Texture cache reuses a font atlas until cleared", "[graphics]") {
     REQUIRE(manager.createTexture(font) != first);
 }
 } // namespace
+
+TEST_CASE("Visible area follows the camera, zoom and view", "[graphics][camera]") {
+    ClipRecorder renderer; // 800 x 450 output
+    RenderingServer server(renderer);
+    const auto check = [&](float x, float y, float width, float height) {
+        const Rect area = server.visibleArea();
+        REQUIRE(area.getX() == x);
+        REQUIRE(area.getY() == y);
+        REQUIRE(area.getWidth() == width);
+        REQUIRE(area.getHeight() == height);
+        REQUIRE(area.getAnchor().getX() == 0);
+    };
+    server.setLogicalSize(400, 200);
+    server.beginFrame();
+    check(0, 0, 400, 200);
+    server.beginView(Camera{{1000, 500}, 2, {0.5f, 0.5f}});
+    check(900, 450, 200, 100);
+    // Half of the screen shows half as much, wherever that half is.
+    server.beginView(Camera{{1000, 500}, 1, {0.5f, 0.5f}}, Rect(200, 0, 200, 200));
+    check(900, 400, 200, 200);
+    server.endFrame();
+}
+
+TEST_CASE("Mirroring reaches the driver and does not split a batch", "[graphics]") {
+    class BatchRecorder : public ClipRecorder {
+    public:
+        std::vector<bool> flips;
+        void renderBatch(const DrawCommand* commands, std::size_t count) override {
+            for (std::size_t i = 0; i < count; ++i) flips.push_back(commands[i].flipX);
+        }
+    } renderer;
+    RenderingServer server(renderer);
+    const TexturePtr texture = std::make_shared<TestTexture>();
+    auto command = quadAt(texture, Rect(0, 0, 8, 8));
+    server.beginFrame();
+    server.submit(command);
+    command.flipX = true;
+    server.submit(command);
+    server.endFrame();
+    REQUIRE(renderer.flips == std::vector<bool>{false, true});
+    REQUIRE(server.statistics().batches == 1);
+}

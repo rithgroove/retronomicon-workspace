@@ -124,7 +124,8 @@ public:
      * @brief Render commands in order that share a texture and sampling mode.
      *
      * The caller has already applied the clip. Drivers can override this to
-     * draw everything at once. The default draws one quad at a time.
+     * draw everything at once. The default draws one quad at a time and ignores
+     * flipX, because renderQuad cannot express it.
      */
     virtual void renderBatch(const DrawCommand* commands, std::size_t count) {
         for (std::size_t i = 0; i < count; ++i) {

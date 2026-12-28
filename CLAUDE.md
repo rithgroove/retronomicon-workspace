@@ -28,7 +28,7 @@ cmake --build build-native --target engine_tests
 (cd build-native && ctest -R 'Atlas crops' --output-on-failure)
 ```
 
-The other suites are `retronomicon-graphics-tests`, `retronomicon-conversation-tests` and `retronomicon-platformer-tests`. Builds with `SDL_MIXER` or `OPENAL` add `retronomicon-audio-tests`, and the SDL driver adds `retronomicon-sdl-tests`. `conversation-example-tests` plays the whole example game with fake devices in every build.
+The other suites are `retronomicon-graphics-tests`, `retronomicon-conversation-tests` and `retronomicon-platformer-tests`. Builds with `SDL_MIXER` or `OPENAL` add `retronomicon-audio-tests`, and the SDL driver adds `retronomicon-sdl-tests`. `conversation-example-tests` plays the whole example game with fake devices in every build, and `platformer-demo-tests` finishes the test course.
 
 Select backends with `-DRETRONOMICON_GRAPHICS_BACKEND=NONE|SDL|OPENGL|VULKAN|DIRECTX` and `-DRETRONOMICON_AUDIO_BACKEND=NONE|SDL_MIXER|OPENAL|XAUDIO2`. Audio and graphics selections are independent. SDL_mixer requires CMake 3.16 or newer. OpenAL Soft requires a C++20 compiler.
 
@@ -56,7 +56,7 @@ Keep platform APIs out of everything above the last line. The core and graphics 
 - **Coordinates**: Drivers receive viewports and clips in output pixels from the top left and convert as needed. `IRenderer::getWidth()` is output pixels, while `RenderingServer::getWidth()` is drawing units, which differ once a logical size is set.
 - **Drivers**: SDL and OpenGL are working. Vulkan is a scaffold and DirectX is a placeholder.
 - **Conversation**: `retronomicon/conversation/` headers are the active, backend-neutral API (`ConversationLoader` → `ConversationDocument` → `ConversationState`). `DialogueScene` in the same module is the visual novel scene, and `examples/conversation-example/` is the game built on it.
-- **Platformer**: `retronomicon-platformer/` holds the game rules, without images, sound or keys. The [plan](wiki/Platformer-Plan.md) has the design and the steps still open.
+- **Platformer**: `retronomicon-platformer/` holds the rules (`PlatformerWorld`, fixed 1/60 s steps) and `PlatformerScene`, which draws them. `retronomicon-platformer-demo/` is the game built on it. Its `asset/sprite/` images are not cleared for publishing, so never use or package them. [sprite-requirement.md](sprite-requirement.md) describes the art to replace the placeholders. The [plan](wiki/Platformer-Plan.md) has the design and the steps still open.
 
 ### Legacy code
 

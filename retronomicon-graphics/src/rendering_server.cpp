@@ -95,6 +95,12 @@ Rect RenderingServer::toDrawing(const Rect& rect) const {
             view.getAnchor(), view.getWidth(), view.getHeight()};
 }
 
+Rect RenderingServer::visibleArea() const {
+    const Vec2 size(m_viewArea.getWidth(), m_viewArea.getHeight());
+    const Vec2 corner = m_camera.toWorld(Vec2(0, 0), size);
+    return {corner.x, corner.y, size.x / m_camera.zoom, size.y / m_camera.zoom};
+}
+
 void RenderingServer::pushClip(const Rect& area) {
     m_clips.push_back(intersect(m_clips.back(), fromCorner(toDrawing(area))));
 }

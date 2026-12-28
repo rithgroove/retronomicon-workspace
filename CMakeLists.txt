@@ -23,6 +23,7 @@ set_property(CACHE RETRONOMICON_AUDIO_BACKEND PROPERTY STRINGS NONE SDL_MIXER OP
 
 option(RETRONOMICON_BUILD_CONVERSATION "Build the backend-neutral conversation module" ON)
 option(RETRONOMICON_BUILD_PLATFORMER "Build the platformer module" ON)
+option(RETRONOMICON_BUILD_PLATFORMER_DEMO "Build the platformer demo game" ON)
 option(RETRONOMICON_BUILD_CARD_BATTLE "Build the legacy card battle module" OFF)
 option(RETRONOMICON_BUILD_SANDBOX "Build the legacy sandbox executable" OFF)
 option(RETRONOMICON_BUILD_CONVERSATION_EXAMPLE "Build the backend-neutral conversation console example" ON)
@@ -71,7 +72,7 @@ if(RETRONOMICON_BUILD_CONVERSATION OR RETRONOMICON_BUILD_CONVERSATION_EXAMPLE)
     add_subdirectory(retronomicon-conversation retronomicon_conversation_build)
 endif()
 
-if(RETRONOMICON_BUILD_PLATFORMER)
+if(RETRONOMICON_BUILD_PLATFORMER OR RETRONOMICON_BUILD_PLATFORMER_DEMO)
     add_subdirectory(retronomicon-platformer retronomicon_platformer_build)
 endif()
 
@@ -93,6 +94,10 @@ endif()
 if(RETRONOMICON_BUILD_CONVERSATION_EXAMPLE)
     add_subdirectory(examples/conversation-console)
     add_subdirectory(examples/conversation-example)
+endif()
+
+if(RETRONOMICON_BUILD_PLATFORMER_DEMO)
+    add_subdirectory(retronomicon-platformer-demo retronomicon_platformer_demo_build)
 endif()
 
 message(STATUS "Retronomicon graphics backend: ${RETRONOMICON_GRAPHICS_BACKEND}")
