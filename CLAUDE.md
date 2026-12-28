@@ -28,7 +28,7 @@ cmake --build build-native --target engine_tests
 (cd build-native && ctest -R 'Atlas crops' --output-on-failure)
 ```
 
-The other suites are `retronomicon-graphics-tests`, `retronomicon-conversation-tests` and `retronomicon-platformer-tests`. Builds with `SDL_MIXER` or `OPENAL` add `retronomicon-audio-tests`, and the SDL driver adds `retronomicon-sdl-tests`. `conversation-example-tests` plays the whole example game with fake devices in every build, and `platformer-demo-tests` finishes the test course.
+The other suites are `retronomicon-graphics-tests`, `retronomicon-conversation-tests` and `retronomicon-platformer-tests`. Builds with `SDL_MIXER` or `OPENAL` add `retronomicon-audio-tests`, and the SDL driver adds `retronomicon-sdl-tests`. `conversation-example-tests` plays the whole example game with fake devices in every build, and `platformer-demo-tests` searches the level for a way to finish it and replays that through the whole game.
 
 Select backends with `-DRETRONOMICON_GRAPHICS_BACKEND=NONE|SDL|OPENGL|VULKAN|DIRECTX` and `-DRETRONOMICON_AUDIO_BACKEND=NONE|SDL_MIXER|OPENAL|XAUDIO2`. Audio and graphics selections are independent. SDL_mixer requires CMake 3.16 or newer. OpenAL Soft requires a C++20 compiler.
 
