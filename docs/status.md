@@ -157,6 +157,21 @@ The [roadmap](../wiki/Runtime-and-ARM64-roadmap.md) lists the phases after 8.
 
 The Vulkan build has not been repeated since these changes.
 
+## Automated checks and text layout
+
+[GitHub Actions](../.github/workflows/tests.yml) runs the headless suites on every push to
+this repository, natively and with address, leak and undefined-behavior sanitizers. A push
+to a submodule alone does not start it. Drivers and pixel checks are not covered yet.
+
+`asset::layoutText()` in the core library breaks text into lines and places the glyphs
+without a renderer. `TextLabelComponent::setMaxWidth()` wraps a label at a width.
+
+| Check on Linux x86-64, 28 December 2026 | Result |
+| --- | --- |
+| Headless, sanitizer, and OpenGL + OpenAL tests | 53/53 passed |
+| SDL + SDL_mixer tests | 56/56 passed |
+| `graphics-verification` on SDL and OpenGL | No mismatched pixels |
+
 ## Phase 7 muOS package
 
 `./build-muos.sh` cross-builds in a pinned Debian 11 container and stages an application

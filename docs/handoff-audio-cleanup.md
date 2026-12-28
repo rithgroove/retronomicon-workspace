@@ -1,7 +1,7 @@
 # Handoff: independent audio and dead code
 
 Codex owns the two tasks below. Claude is working on CI and text layout at the same time.
-The starting point is workspace `8e4583d` or later, which includes all of phase 9.
+Start from the latest `main`, which includes phase 9, CI and text layout.
 
 Read [CLAUDE.md](../CLAUDE.md) for build commands and architecture, and the
 [roadmap](https://github.com/rithgroove/retronomicon-workspace/wiki/Runtime-and-ARM64-roadmap)
@@ -51,7 +51,7 @@ Done when:
 - [ ] Each audio library builds with SDL graphics, OpenGL graphics, and no graphics driver.
 - [ ] `RETRONOMICON_AUDIO_BACKEND=NONE` compiles neither SDL_mixer nor OpenAL.
 - [ ] No audio source or dependency remains under `drivers/graphics/`.
-- [ ] All suites pass headless, with SDL + SDL_mixer (currently 47 tests) and with OpenGL + OpenAL (currently 44).
+- [ ] All suites pass headless, with SDL + SDL_mixer (currently 56 tests) and with OpenGL + OpenAL (currently 53).
 - [ ] `graphics-verification` reports no mismatches on SDL and OpenGL. It needs a display and must be built by name.
 
 ### Then make OpenAL music audible (step 11.5)
