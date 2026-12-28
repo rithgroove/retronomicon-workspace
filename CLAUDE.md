@@ -79,7 +79,7 @@ The [graphics plan](wiki/Retronomicon-Graphic-refactor-plan.md) tracks phases. P
 
 ### Docker cross-build (done)
 
-`./build-muos.sh` does steps 1, 2, and 4 below and creates `build-muos/Retronomicon/`, a muOS application folder with a launcher. Results are in [docs/status.md](docs/status.md#phase-7-muos-package). Step 3 is still open.
+`./build-muos.sh` does steps 1, 2, and 4 below and creates `build-muos/Retronomicon/` and `build-muos/The Scoop/`, muOS application folders for the demo and the example game. Results are in [docs/status.md](docs/status.md#phase-7-muos-package). Step 3 is still open.
 
 The aim is to test everything except the real device on any x86-64 PC with Docker.
 

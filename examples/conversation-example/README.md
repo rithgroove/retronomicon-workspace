@@ -37,6 +37,15 @@ cmake --install build-game --component conversation-example --prefix "$PWD/build
 
 The other PC needs a glibc and C++ runtime at least as new as the build machine's.
 
+## Install on a muOS handheld
+
+`./build-muos.sh` in the workspace root creates `build-muos/The Scoop/`. Copy that folder to
+`MUOS/application/` on the SD card, then open Applications and start The Scoop. Leave with
+Exit in its menu. `game.log` in the same folder records the firmware, screen, sound driver and
+gamepad. Quote the folder name in a shell, because it contains a space.
+
+The menu icon is `muos/glyph/the_scoop.png`. muOS draws only its shape, in the theme's colour.
+
 ## Write a story
 
 Edit `story/the_scoop.json`. See the

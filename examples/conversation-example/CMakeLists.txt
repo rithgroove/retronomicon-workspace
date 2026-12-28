@@ -34,15 +34,20 @@ endif()
 # A folder that runs on its own. Configure with BUILD_SHARED_LIBS=OFF, so that only
 # libraries without further bundled dependencies remain to be copied. SDL also needs
 # SDL_SHARED=ON, or the game would link the system's SDL2.
-set_target_properties(conversation-example PROPERTIES INSTALL_RPATH "$ORIGIN/lib")
 set(component COMPONENT conversation-example EXCLUDE_FROM_ALL)
 install(TARGETS conversation-example RUNTIME DESTINATION . ${component})
 install(DIRECTORY story DESTINATION . ${component})
-install(CODE "
+if(CMAKE_CROSSCOMPILING)
+    # A handheld must use its own SDL2, which has the driver for its screen.
+    install(DIRECTORY muos/ DESTINATION . USE_SOURCE_PERMISSIONS ${component})
+else()
+    set_target_properties(conversation-example PROPERTIES INSTALL_RPATH "$ORIGIN/lib")
+    install(CODE "
     file(GLOB libraries \"${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/*.so.[0-9]*\")
     list(FILTER libraries EXCLUDE REGEX libCatch2)
     file(INSTALL \${libraries} DESTINATION \"\${CMAKE_INSTALL_PREFIX}/lib\"
          TYPE SHARED_LIBRARY FOLLOW_SYMLINK_CHAIN)" ${component})
+endif()
 foreach(file IN ITEMS
         conversation/characters.json conversation/characters/jenna_liss.json conversation/conversation.json
         font/manaspc.ttf

@@ -38,7 +38,7 @@ while :; do
                 "$app/mux_launch.sh" "$app"
             )
             echo "[app] $name exited with $?"
-            cat "$app/graphics.log" 2>/dev/null
+            cat "$app/graphics.log" "$app/game.log" 2>/dev/null
             rm -f /run/muos/governor /run/muos/controller
             echo appmenu >/run/muos/action
             continue

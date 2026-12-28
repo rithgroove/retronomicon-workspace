@@ -40,6 +40,27 @@ conversation_example::Files findFiles(const char* program) {
     }
     return {EXAMPLE_ROOT, EXAMPLE_STORIES};
 }
+
+#ifdef EXAMPLE_SDL
+// The facts needed to understand a problem on a handheld from its log.
+void logDevice(SDL_Renderer* renderer) {
+    SDL_version version{};
+    SDL_GetVersion(&version);
+    SDL_RendererInfo info{};
+    int outputWidth = 0, outputHeight = 0;
+    SDL_GetRendererInfo(renderer, &info);
+    SDL_GetRendererOutputSize(renderer, &outputWidth, &outputHeight);
+    std::cout << "SDL " << int(version.major) << '.' << int(version.minor) << '.' << int(version.patch)
+              << " video=" << SDL_GetCurrentVideoDriver() << " renderer=" << (info.name ? info.name : "unknown")
+              << " output=" << outputWidth << 'x' << outputHeight << '\n';
+    for (int i = 0; i < SDL_NumJoysticks(); ++i) {
+        const char* name = SDL_JoystickNameForIndex(i);
+        std::cout << "gamepad: " << (name ? name : "unnamed")
+                  << (SDL_IsGameController(i) ? "" : " (no button mapping, cannot be used)") << '\n';
+    }
+    std::cout << std::flush;
+}
+#endif
 } // namespace
 
 int main(int argc, char** argv) try {
@@ -68,6 +89,9 @@ int main(int argc, char** argv) try {
 #endif
     if (fullscreen) window.toggleFullscreen();
     renderer->init();
+#ifdef EXAMPLE_SDL
+    logDevice(window.getSDLRenderer());
+#endif
     if (!font->load()) throw std::runtime_error("Could not load " + fontPath);
 
     auto textures = std::make_shared<graphics::TextureManager>(factory);
@@ -78,6 +102,10 @@ int main(int argc, char** argv) try {
     auto audio = std::make_shared<AudioPlayer>();
     if (audio->init()) engine->setAudioPlayer(audio);
     else std::cerr << "conversation-example: playing without sound\n";
+#if defined(EXAMPLE_SDL) && defined(RETRONOMICON_AUDIO_BACKEND_SDL_MIXER)
+    const char* driver = SDL_GetCurrentAudioDriver();
+    std::cout << "audio: " << (driver ? driver : "none") << std::endl;
+#endif
 #endif
 
     conversation_example::setup(engine, textures, font, files);

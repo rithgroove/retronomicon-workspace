@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the SDL demo for this PC and open it inside muOS's own menu, in a window.
+# Build the SDL demo and the example game for this PC and open them inside muOS's own menu, in a window.
 # Usage: ./run-muos-pc.sh [--build-only]
 # Extra muOS application folders in build-muos-pc/apps/ are installed too.
 set -euo pipefail
@@ -83,10 +83,12 @@ if ! in_container /src sh -euc '
         -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
         -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=x86_64 \
         "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++ -static-libgcc" \
-        -DRETRONOMICON_GRAPHICS_BACKEND=SDL -DSDL2TTF_VENDORED=ON \
+        -DRETRONOMICON_GRAPHICS_BACKEND=SDL -DRETRONOMICON_AUDIO_BACKEND=SDL_MIXER \
+        -DSDL2TTF_VENDORED=ON \
         -DBUILD_SHARED_LIBS=OFF -DSDL_SHARED=ON -DSDL_STATIC=ON
-    cmake --build /out/build --parallel "$1" --target graphics-demo
+    cmake --build /out/build --parallel "$1" --target graphics-demo conversation-example
     cmake --install /out/build --component graphics-device --prefix /out/apps/Retronomicon
+    cmake --install /out/build --component conversation-example --prefix "/out/apps/The Scoop"
     cp /src/examples/graphics-demo/mux_launch.sh /out/apps/Retronomicon/
     chmod +x /out/apps/Retronomicon/mux_launch.sh' sh "$jobs" >"$out/demo.log" 2>&1; then
     tail -n 20 "$out/demo.log" >&2
@@ -125,7 +127,8 @@ container=$!
 cat <<EOF
 == muOS is opening in a window. Close the window or press Ctrl+C here to stop.
    Arrows or WASD: move   L: A (select)   K: B (back)   I/J: X/Y   H/F: Start/Select
-   Retronomicon is under Applications. After changing code, run
+   Retronomicon and The Scoop are under Applications. The Scoop uses the arrows,
+   Enter and Escape. After changing code, run
    ./run-muos-pc.sh --build-only and open it again. Log: build-muos-pc/run.log
 EOF
 wait -n "$xephyr" "$container" || true

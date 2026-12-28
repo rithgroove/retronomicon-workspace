@@ -285,6 +285,19 @@ The target handheld is an Anbernic RG35XX SP, a flip model with a D-pad and no a
 sticks. Its own 2612 image has the same glibc and SDL2 libraries and the same 640 × 480
 screen. The package also ran with that image's libraries under QEMU.
 
+### The Scoop for muOS
+
+`./build-muos.sh` also packages the conversation game as `build-muos/The Scoop/`.
+
+| Check, 28 December 2026 | Result |
+| --- | --- |
+| ARM64 package with the RG35XX SP 2612 image's glibc and SDL 2.32.10, under QEMU | Both endings reached and Exit returned 0, using a simulated gamepad with the handheld's button mapping |
+| Runtime requirements | `GLIBC_2.27`, SDL2, and no `libstdc++` |
+| muOS menu on a PC, x86-64 build | Listed with its icon, started, played by keyboard and returned to the menu |
+
+Video and sound used dummy devices under QEMU. The handheld's screen, buttons, sound and speed
+are untested, so phase 13 stays partial.
+
 **The run on the physical handheld is still open.** Its installed muOS version is not known yet.
 
 ## Important Boundaries

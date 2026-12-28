@@ -165,9 +165,12 @@ device limit. To test on a handheld running muOS 2601.0 or newer:
    libc, SDL version, video driver, renderer, output size, gamepad mapping and each button
    press, even if the demo fails.
 
+The example game in `build-muos/The Scoop/` installs the same way and writes `game.log`
+([details](examples/conversation-example/README.md#install-on-a-muos-handheld)).
+
 ## Preview the demo in the muOS menu on a PC
 
-This opens muOS's own menu in a 640 × 480 window with the demo installed. It needs an
+This opens muOS's own menu in a 640 × 480 window with the demo and the example game installed. It needs an
 x86-64 Linux desktop with Docker, curl, git and Xephyr (`xserver-xephyr` on Debian or Ubuntu).
 
 ```sh
