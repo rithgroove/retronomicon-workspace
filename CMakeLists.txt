@@ -22,23 +22,27 @@ option(RETRONOMICON_BUILD_CARD_BATTLE "Build the legacy card battle module" OFF)
 option(RETRONOMICON_BUILD_SANDBOX "Build the legacy sandbox executable" OFF)
 option(RETRONOMICON_BUILD_CONVERSATION_EXAMPLE "Build the backend-neutral conversation console example" ON)
 
-# Build retronomicon base engine
+enable_testing()
+include(retronomicon/cmake/RetronomiconTests.cmake)
+
+add_subdirectory(retronomicon-graphics)
 add_subdirectory(retronomicon retronomicon_build)
+add_subdirectory(retronomicon-graphics/tests)
 
 set(RETRONOMICON_GRAPHICS_TARGET "")
 set(RETRONOMICON_AUDIO_TARGET "")
 
 if(RETRONOMICON_GRAPHICS_BACKEND STREQUAL "SDL")
-    add_subdirectory(retronomicon-sdl retronomicon_sdl_build)
+    add_subdirectory(drivers/graphics/sdl retronomicon_sdl_build)
     set(RETRONOMICON_GRAPHICS_TARGET retronomicon-sdl)
 elseif(RETRONOMICON_GRAPHICS_BACKEND STREQUAL "OPENGL")
-    add_subdirectory(retronomicon-opengl retronomicon_opengl_build)
+    add_subdirectory(drivers/graphics/opengl retronomicon_opengl_build)
     set(RETRONOMICON_GRAPHICS_TARGET retronomicon-opengl)
 elseif(RETRONOMICON_GRAPHICS_BACKEND STREQUAL "VULKAN")
-    add_subdirectory(retronomicon-vulkan retronomicon_vulkan_build)
+    add_subdirectory(drivers/graphics/vulkan retronomicon_vulkan_build)
     set(RETRONOMICON_GRAPHICS_TARGET retronomicon-vulkan)
 elseif(RETRONOMICON_GRAPHICS_BACKEND STREQUAL "DIRECTX")
-    add_subdirectory(retronomicon-directx retronomicon_directx_build)
+    add_subdirectory(drivers/graphics/directx retronomicon_directx_build)
     set(RETRONOMICON_GRAPHICS_TARGET retronomicon-directx)
 elseif(NOT RETRONOMICON_GRAPHICS_BACKEND STREQUAL "NONE")
     message(FATAL_ERROR "Unknown RETRONOMICON_GRAPHICS_BACKEND: ${RETRONOMICON_GRAPHICS_BACKEND}")
@@ -69,9 +73,20 @@ if(RETRONOMICON_BUILD_SANDBOX)
     add_subdirectory(sandbox)
 endif()
 
+# build-arkos.sh stages assets next to the target executables.
+if(CMAKE_CROSSCOMPILING)
+    set(RETRONOMICON_EXAMPLE_ASSET_DIR "asset")
+else()
+    set(RETRONOMICON_EXAMPLE_ASSET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/asset")
+endif()
+
 if(RETRONOMICON_BUILD_CONVERSATION_EXAMPLE)
     add_subdirectory(examples/conversation-console)
 endif()
 
 message(STATUS "Retronomicon graphics backend: ${RETRONOMICON_GRAPHICS_BACKEND}")
 message(STATUS "Retronomicon audio backend: ${RETRONOMICON_AUDIO_BACKEND}")
+
+if(RETRONOMICON_GRAPHICS_BACKEND MATCHES "^(SDL|OPENGL)$")
+    add_subdirectory(examples/graphics-demo)
+endif()

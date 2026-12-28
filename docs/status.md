@@ -10,6 +10,8 @@ graphics, audio, and gameplay modules.
 | Core | `retronomicon` | Builds and runs Catch2 tests. |
 | Conversation data | `retronomicon-conversation` | Builds, validates JSON, and has traversal tests. |
 | Conversation console | `conversation-console` | Builds and runs without graphics/audio backends. |
+| Shared graphics | `retronomicon-graphics` | Stable draw ordering, frame submission, and a per-context texture cache. |
+| Graphics demo | `graphics-demo` | Explicit target for SDL and OpenGL. Pass `--once` to render a single frame. |
 | SDL graphics | `retronomicon-sdl` | Builds as a graphics/input/font backend. |
 | OpenGL graphics | `retronomicon-opengl` | Builds as a graphics/input/font backend. |
 | Vulkan graphics | `retronomicon-vulkan` | Builds as a scaffold using SDL for window/surface creation. |
@@ -18,9 +20,33 @@ graphics, audio, and gameplay modules.
 | OpenAL audio | `retronomicon-audio-openal` | Builds when `RETRONOMICON_GRAPHICS_BACKEND=OPENGL`. |
 | XAudio2 audio | `retronomicon-audio-xaudio2` | Scaffold only. |
 
+## Phase 0 portability baseline
+
+Verified on x86-64 Linux with CMake 3.31.10, GCC 15.2, and QEMU user mode
+10.2.1. Graphics and audio selectors were both `NONE`. The earlier layout
+was tested separately from workspace commit `6dbf1c5` with the Phase 0
+toolchain and test registration changes applied.
+
+| Check | Before driver move | Current layout |
+| --- | --- | --- |
+| Native Linux | 16/16 passed | 19/19 passed |
+| Linux AArch64 without emulator | Cross-build passed | Cross-build passed, zero host tests registered |
+| Linux AArch64 under QEMU | 16/16 passed by direct execution | 19/19 passed through CTest |
+
+The three added cases cover queued drawing and texture caching. All three
+current suites ran automatically after linking on native Linux and with
+the configured emulator. The staged AArch64 console printed the same
+five nodes as the native build.
+
+The cross-build used Ubuntu's ARM64 runtime. Verify ABI compatibility with
+the intended ArkOS sysroot and run the graphics demo on hardware before
+claiming device support. See [cross-build instructions](../README.md#cross-compile-for-aarch64-linux).
+
 ## Important Boundaries
 
-- Core owns interfaces and engine orchestration only.
+- The core engine owns scene traversal and orchestration. The shared graphics library exposes `Retronomicon::Graphics` and depends on the engine math target.
+- The demo uses the queued rendering path. ECS components still use the immediate renderer API.
+- The engine submodule expects the workspace graphics library. When configuring the engine separately, set `RETRONOMICON_GRAPHICS_SOURCE_DIR` if the library is outside its default sibling directory.
 - Graphics backends own windows, rendering, textures, font assets, and raw input.
 - Audio is selected through `retronomicon-audio`, not through graphics aggregate targets.
 - Conversation data is backend-neutral under `retronomicon/conversation/...`.
@@ -28,8 +54,8 @@ graphics, audio, and gameplay modules.
 
 ## Known Constraints
 
-- SDL_mixer still depends on SDL2/SDL2_mixer vendored in `retronomicon-sdl`.
-- OpenAL still depends on OpenAL vendored in `retronomicon-opengl`.
+- SDL_mixer still depends on SDL2/SDL2_mixer vendored in `drivers/graphics/sdl/`.
+- OpenAL still depends on OpenAL vendored in `drivers/graphics/opengl/`.
 - Audio can be selected independently in CMake, but dependency vendoring still couples `SDL_MIXER` to SDL and `OPENAL` to OpenGL.
 - The graphical conversation example has not been rebuilt on top of the current backend interfaces.
 

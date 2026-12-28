@@ -1,25 +1,21 @@
-# the name of the target operating system
+# Linux AArch64. Override CMAKE_C_COMPILER and CMAKE_CXX_COMPILER for a
+# versioned compiler or SDK. CMAKE_SYSROOT is optional for distro cross GCC.
 set(CMAKE_SYSTEM_NAME Linux)
 set(CMAKE_SYSTEM_PROCESSOR aarch64)
+set(CMAKE_C_COMPILER aarch64-linux-gnu-gcc CACHE STRING "ArkOS C compiler")
+set(CMAKE_CXX_COMPILER aarch64-linux-gnu-g++ CACHE STRING "ArkOS C++ compiler")
 
+if(CMAKE_SYSROOT)
+    if(NOT IS_DIRECTORY "${CMAKE_SYSROOT}")
+        message(FATAL_ERROR "CMAKE_SYSROOT must be an existing target root: ${CMAKE_SYSROOT}")
+    endif()
+elseif(NOT CMAKE_FIND_ROOT_PATH)
+    # Debian/Ubuntu cross GCC already knows where to find its runtime.
+    # Restrict CMake dependency searches without overriding GCC's sysroot.
+    set(CMAKE_FIND_ROOT_PATH /usr/aarch64-linux-gnu)
+endif()
 
-# which compilers to use for C and C++
-set(CMAKE_C_COMPILER   aarch64-linux-gnu-gcc-7)
-set(CMAKE_CXX_COMPILER aarch64-linux-gnu-g++-7)
-
-
-#set(CT_LIBC_VERSION 2.30)
-#set(CT_LIBC_GLIBC_V_2_30 y)
-#CT_LIBC_GLIBC_MIN_KERNEL_VERSION="2.6.9"
-#CT_LIBC_GLIBC_MIN_KERNEL="2.6.9
-
-# where is the target environment located
-set(CMAKE_FIND_ROOT_PATH  /media/rithgroove/root/usr/lib/aarch64-linux-gnu)
-
-# adjust the default behavior of the FIND_XXX() commands:
-# search programs in the host environment
-set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM BOTH)
-
-# search headers and libraries in the target environment
-set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY BOTH)
-set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE BOTH)
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)

@@ -9,13 +9,15 @@ should happen next, see `docs/status.md`.
 ## Layout
 
 - `retronomicon/`: backend-neutral engine core, public interfaces, and tests.
-- `retronomicon-sdl/`: SDL window, renderer, texture, font asset, and raw input backend.
-- `retronomicon-opengl/`: OpenGL/GLFW window, renderer, texture, font asset, and raw input backend.
-- `retronomicon-vulkan/`: Vulkan backend scaffold using SDL for window/surface creation.
-- `retronomicon-directx/`: DirectX backend placeholder target.
+- `retronomicon-graphics/` provides shared drawing commands, the rendering server, and texture caching.
+- `drivers/graphics/sdl/`: SDL window, renderer, texture, font asset, and raw input backend.
+- `drivers/graphics/opengl/`: OpenGL/GLFW window, renderer, texture, font asset, and raw input backend.
+- `drivers/graphics/vulkan/`: Vulkan backend scaffold using SDL for window/surface creation.
+- `drivers/graphics/directx/`: DirectX backend placeholder target.
 - `retronomicon-audio/`: audio backend targets for SDL_mixer, OpenAL, and XAudio2 scaffold.
 - `retronomicon-conversation/`: backend-neutral visual-novel conversation data and traversal module.
 - `retronomicon-card-battle/`: card battle module.
+- `examples/graphics-demo/` draws the same layered scene with SDL or OpenGL.
 - `examples/conversation-console/`: backend-neutral conversation data example.
 - `sandbox/`: legacy sample app; opt in while it is migrated to backend-neutral APIs.
 - `asset/`: shared runtime assets for examples.
@@ -28,7 +30,11 @@ Initialize submodules first:
 git submodule update --init --recursive
 ```
 
-Default core-only build:
+Use fresh build directories after moving the driver submodules. Old CMake
+caches can still point to their previous locations. Build the engine from the
+workspace root so it can resolve the shared graphics library.
+
+Default build without a window or audio device:
 
 ```sh
 cmake -S . -B build
@@ -72,6 +78,67 @@ Supported values are:
 - `RETRONOMICON_GRAPHICS_BACKEND`: `NONE`, `SDL`, `OPENGL`, `VULKAN`, `DIRECTX`
 - `RETRONOMICON_AUDIO_BACKEND`: `NONE`, `SDL_MIXER`, `OPENAL`, `XAUDIO2`
 
+## Cross-compile for AArch64 Linux
+
+Install CMake and a Linux AArch64 C++17 cross-toolchain. The defaults are
+`aarch64-linux-gnu-gcc` and `aarch64-linux-gnu-g++`. With a distribution
+cross-toolchain, run `./build-arkos.sh`. For an ArkOS release, use a compiler
+and sysroot matching the device's runtime. Use a fresh build directory when
+switching compilers, sysroots, or emulators.
+
+```sh
+ARKOS_BUILD_DIR=build-arkos-sdk ./build-arkos.sh \
+  -DCMAKE_C_COMPILER=/path/to/sdk/bin/aarch64-linux-gnu-gcc \
+  -DCMAKE_CXX_COMPILER=/path/to/sdk/bin/aarch64-linux-gnu-g++ \
+  -DCMAKE_SYSROOT=/path/to/target-root
+```
+
+The sysroot is the root of the target filesystem. The script forwards CMake
+options, honors `CMAKE_BUILD_PARALLEL_LEVEL`, and stages assets in `bin/asset`.
+Without an emulator, the build compiles all three test executables and skips
+host discovery and execution. Copy the contents of `build-aarch64/bin/`
+(or the selected build's `bin/`) to the device and run from that directory.
+
+```sh
+./engine_tests
+./retronomicon-graphics-tests
+./retronomicon-conversation-tests
+./conversation-console
+```
+
+For an emulated check on Linux with QEMU user mode and a Debian-style
+AArch64 runtime, use the following commands. Adjust the `-L` directory to
+the prefix containing the target's `lib/ld-linux-aarch64.so.1`.
+
+```sh
+ARKOS_BUILD_DIR=build-qemu ./build-arkos.sh \
+  '-DCMAKE_CROSSCOMPILING_EMULATOR=qemu-aarch64;-L;/usr/aarch64-linux-gnu'
+(cd build-qemu && ctest --output-on-failure)
+```
+
+See [the portability baseline](docs/status.md#phase-0-portability-baseline)
+for the verified configurations and device limitations.
+
+## Compare graphics drivers
+
+Use a machine with a display and the development headers for your window
+system. These commands use the bundled FreeType library with SDL.
+
+```sh
+cmake -S . -B build-demo-sdl -DRETRONOMICON_GRAPHICS_BACKEND=SDL -DSDL2TTF_VENDORED=ON
+cmake --build build-demo-sdl --target graphics-demo
+./build-demo-sdl/bin/graphics-demo --once
+
+cmake -S . -B build-demo-gl -DRETRONOMICON_GRAPHICS_BACKEND=OPENGL
+cmake --build build-demo-gl --target graphics-demo
+./build-demo-gl/bin/graphics-demo --once
+```
+
+On X11-only Linux systems, add `-DGLFW_BUILD_WAYLAND=OFF` to the OpenGL
+configuration. Omit `--once` to keep the window open. Look for the centered
+logo above a translucent shadow. Both drivers use the same command queue.
+The existing ECS components still draw through `RenderManager`.
+
 ## Optional Modules
 
 Legacy modules and examples are off by default, except the backend-neutral
@@ -101,6 +168,7 @@ The useful pieces are:
 - `asset/conversation/characters.json`: character database entry point.
 - `sandbox-opengl/main_conv.cpp`: minimal console traversal reference.
 - `retronomicon-conversation/`: active conversation loader, validation, and traversal state.
+- `examples/graphics-demo/` draws the same layered scene with SDL or OpenGL.
 - `examples/conversation-console/`: active workspace console traversal target using the module API.
 - `sandbox/main.cpp` in this workspace: older graphical flow that loads
   characters, registers `ConversationCharacterModuleLoader`, loads conversation
@@ -113,11 +181,12 @@ graphics/audio backends.
 ## Verification
 
 The core engine uses Catch2 tests in `retronomicon/tests/`. The conversation
-module has Catch2 tests in `retronomicon-conversation/tests/`. Both run during
-normal CMake builds.
+module has Catch2 tests in `retronomicon-conversation/tests/`. Graphics tests live in
+`retronomicon-graphics/tests/`. All three run after linking in native builds.
 
 ```sh
 cmake --build build --target engine_tests
+cmake --build build --target retronomicon-graphics-tests
 cmake --build build --target retronomicon-conversation-tests
 ```
 

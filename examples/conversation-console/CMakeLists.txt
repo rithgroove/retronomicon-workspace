@@ -9,5 +9,5 @@ target_link_libraries(conversation-console
 
 target_compile_definitions(conversation-console
     PRIVATE
-        RETRONOMICON_DEFAULT_CONVERSATION_PATH="${CMAKE_SOURCE_DIR}/asset/conversation/conversation.json"
+        RETRONOMICON_DEFAULT_CONVERSATION_PATH="${RETRONOMICON_EXAMPLE_ASSET_DIR}/conversation/conversation.json"
 )

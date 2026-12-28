@@ -14,16 +14,16 @@
 	path = retronomicon-card-battle
 	url = git@github.com:rithgroove/retronomicon-card-battle.git
 [submodule "retronomicon-sdl"]
-	path = retronomicon-sdl
+	path = drivers/graphics/sdl
 	url = git@github.com:rithgroove/retronomicon-sdl.git
 [submodule "retronomicon-opengl"]
-	path = retronomicon-opengl
+	path = drivers/graphics/opengl
 	url = git@github.com:rithgroove/retronomicon-opengl.git
 [submodule "retronomicon-vulkan"]
-	path = retronomicon-vulkan
+	path = drivers/graphics/vulkan
 	url = git@github.com:rithgroove/retronomicon-vulkan.git
 [submodule "retronomicon-directx"]
-	path = retronomicon-directx
+	path = drivers/graphics/directx
 	url = git@github.com:rithgroove/retronomicon-directx.git
 [submodule "retronomicon-audio"]
 	path = retronomicon-audio
