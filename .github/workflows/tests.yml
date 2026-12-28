@@ -1,0 +1,39 @@
+name: Tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  headless:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Native
+            flags: ""
+          - name: Sanitizers
+            flags: -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer
+    steps:
+      # The submodules use SSH addresses. This action switches them to HTTPS.
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Configure
+        run: cmake -S . -B build-ci -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_CXX_FLAGS=${{ matrix.flags }}"
+      # Each suite also runs after linking, so a failing test fails this step.
+      - name: Build
+        run: cmake --build build-ci --parallel "$(nproc)"
+      - name: Test
+        run: ctest --test-dir build-ci --output-on-failure --no-tests=error
