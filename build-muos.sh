@@ -70,5 +70,6 @@ done
 
 (cd /out && rm -f Retronomicon-muos.zip TheScoop-muos.zip &&
     cmake -E tar cf Retronomicon-muos.zip --format=zip Retronomicon &&
-    cmake -E tar cf TheScoop-muos.zip --format=zip "The Scoop")
-echo "Packages ready: Retronomicon/ and The Scoop/, each also as a zip file"
+    cmake -E tar cf TheScoop-muos.zip --format=zip "The Scoop" &&
+    cp Retronomicon-muos.zip Retronomicon.muxapp && cp TheScoop-muos.zip TheScoop.muxapp)
+echo "Packages ready: Retronomicon/ and The Scoop/, each also as .zip and .muxapp"
