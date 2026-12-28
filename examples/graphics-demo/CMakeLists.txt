@@ -18,3 +18,14 @@ target_compile_definitions(graphics-verification PRIVATE
 if(RETRONOMICON_GRAPHICS_BACKEND STREQUAL "SDL")
     target_link_libraries(graphics-verification PRIVATE SDL2_ttf)
 endif()
+
+# Stage a relocatable Linux demo that uses the device's SDL video drivers.
+if(CMAKE_CROSSCOMPILING AND CMAKE_SYSTEM_NAME STREQUAL "Linux"
+        AND RETRONOMICON_GRAPHICS_BACKEND STREQUAL "SDL")
+    install(TARGETS graphics-demo RUNTIME DESTINATION .
+            COMPONENT graphics-device EXCLUDE_FROM_ALL)
+    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../../asset/image/retronomicon_logo_v2.png"
+            DESTINATION asset/image COMPONENT graphics-device EXCLUDE_FROM_ALL)
+    install(PROGRAMS run-device.sh DESTINATION .
+            COMPONENT graphics-device EXCLUDE_FROM_ALL)
+endif()

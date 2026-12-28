@@ -66,6 +66,24 @@ passed the separate 320 × 224 framebuffer check.
 - All 25 workspace tests passed natively and under AArch64 QEMU. All six
   standalone graphics tests passed. Physical ARM64 graphics verification remains open.
 
+## Phase 7 ARM64 demo
+
+The [device package](../README.md#stage-the-sdl-demo-for-arm64-linux) contains
+the SDL demo, logo, and launcher. The executable uses the target's shared
+`libSDL2-2.0.so.0`. The tested Ubuntu AArch64 build references GLIBC_2.43 and
+GLIBCXX_3.4.32. Use a device-matched toolchain before deployment.
+
+| Environment | Display | Result |
+| --- | --- | --- |
+| Linux x86-64, SDL 2.24.2 | X11, OpenGL renderer, 800 × 450 | Demo and framebuffer checks passed |
+| Ubuntu AArch64 runtime under QEMU, SDL 2.24.2 | Dummy video, software renderer, 1024 × 768 | Staged five-second run completed. Separate framebuffer checks passed |
+| Physical ArkOS handheld | Pending | Record the model, firmware, runtime, driver, output size and visible result |
+
+SDL now rounds normalized alpha to the nearest byte. With the original
+framebuffer tolerances, the ARM64 software renderer produced label peaks
+of 255 and 140 and zero crop, rotation, or combined-alpha mismatches.
+All 25 workspace tests passed on native Linux and under AArch64 QEMU.
+
 ## Important Boundaries
 
 - The core engine owns scene traversal and orchestration. The shared graphics library exposes `Retronomicon::Graphics` and depends on `Retronomicon::Core`.

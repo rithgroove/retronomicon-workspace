@@ -139,6 +139,41 @@ ARKOS_BUILD_DIR=build-qemu ./build-arkos.sh \
 See [the portability baseline](docs/status.md#phase-0-portability-baseline)
 for the verified configurations and device limitations.
 
+## Stage the SDL demo for ARM64 Linux
+
+Use a compiler and sysroot matched to the device. Set `SDK` to the toolchain
+directory and `SYSROOT` to the target filesystem. The following configuration
+links the engine statically and uses the device's shared SDL2 for video.
+Keep both SDL library targets enabled for the bundled dependencies.
+
+```sh
+cmake -S . -B build-device \
+  -DCMAKE_TOOLCHAIN_FILE="$PWD/ToolChain/TC-arkos.cmake" \
+  -DCMAKE_C_COMPILER="$SDK/bin/aarch64-linux-gnu-gcc" \
+  -DCMAKE_CXX_COMPILER="$SDK/bin/aarch64-linux-gnu-g++" \
+  -DCMAKE_SYSROOT="$SYSROOT" \
+  -DRETRONOMICON_GRAPHICS_BACKEND=SDL -DSDL2TTF_VENDORED=ON \
+  -DBUILD_SHARED_LIBS=OFF -DSDL_SHARED=ON -DSDL_STATIC=ON
+cmake --build build-device --target graphics-demo
+cmake --install build-device --component graphics-device --prefix "$PWD/build-device/device"
+```
+
+Copy the entire `device/` directory to the handheld. From a session with
+display access, run `sh device/run-device.sh > graphics.log 2>&1`. The launcher
+records system and SDL details, displays the 800 × 450 scene fullscreen for
+five seconds, and exits automatically. Check that the logo is centered, its
+proportions are preserved, and the shadow appears behind it. Save the log,
+device model, firmware version, and visual result together. If the loader fails,
+compare `readelf -V build-device/device/graphics-demo` with the device runtime.
+
+For an emulated smoke test, use the build's SDL library and a QEMU prefix
+containing the target loader. This runs without a physical display.
+
+```sh
+(cd build-device/device && SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software \
+  qemu-aarch64 -L "$QEMU_PREFIX" -E LD_LIBRARY_PATH=../lib ./graphics-demo --device)
+```
+
 ## Compare graphics drivers
 
 Use a machine with a display and the development headers for your window
