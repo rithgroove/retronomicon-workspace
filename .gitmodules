@@ -28,3 +28,6 @@
 [submodule "retronomicon-audio"]
 	path = retronomicon-audio
 	url = git@github.com:rithgroove/retronomicon-audio.git
+[submodule "wiki"]
+	path = wiki
+	url = git@github.com:rithgroove/retronomicon-workspace.wiki.git
