@@ -161,6 +161,25 @@ device limit. To test on a handheld running muOS 2601.0 or newer:
 3. Copy `graphics.log` back from the same folder. It records the board, muOS version,
    libc, SDL version, video driver, renderer, and output size, even if the demo fails.
 
+## Preview the demo in the muOS menu on a PC
+
+This opens muOS's own menu in a 640 × 480 window with the demo installed. It needs an
+x86-64 Linux desktop with Docker, curl, git and Xephyr (`xserver-xephyr` on Debian or Ubuntu).
+
+```sh
+./run-muos-pc.sh
+```
+
+The first run downloads a 244 MB muOS image and builds the menu, which takes several
+minutes. Open Applications, then Retronomicon. Move with the arrow keys, select with L
+and go back with K. After changing code, run `./run-muos-pc.sh --build-only` and open the
+program again. Other muOS application folders can go in `build-muos-pc/apps/`, but their
+programs must be built for x86-64.
+
+This checks the package layout, the launcher and the picture at 640 × 480. It cannot check
+the handheld's graphics driver, buttons, sound or speed. Some of muOS's own tools, such as
+Archive Manager, crash here because the rest of the system is missing. Press K to return.
+
 ## Stage the SDL demo for ARM64 Linux
 
 Use a compiler and sysroot matched to the device. Set `SDK` to the toolchain

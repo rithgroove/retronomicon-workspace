@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<!-- Without a window manager nothing honours a program's fullscreen request. -->
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <desktops><number>1</number><popupTime>0</popupTime></desktops>
+  <applications>
+    <application class="*">
+      <decor>no</decor>
+      <position force="yes"><x>0</x><y>0</y></position>
+    </application>
+  </applications>
+</openbox_config>
