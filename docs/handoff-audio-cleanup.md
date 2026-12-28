@@ -1,7 +1,9 @@
 # Handoff: independent audio and dead code
 
-Codex owns the two tasks below. Claude is working on CI and text layout at the same time.
-Start from the latest `main`, which includes phase 9, CI and text layout.
+**Completed on the `codex/audio` review branches, 28 December 2026.**
+See [verification results](status.md#independent-audio-and-cleanup) and
+[retired sources](status.md#retired-sources). The original brief follows.
+Its baseline was workspace `5b06651`, including phase 9, CI and text layout.
 
 Read [CLAUDE.md](../CLAUDE.md) for build commands and architecture, and the
 [roadmap](https://github.com/rithgroove/retronomicon-workspace/wiki/Runtime-and-ARM64-roadmap)
@@ -48,11 +50,11 @@ Things to watch:
 
 Done when:
 
-- [ ] Each audio library builds with SDL graphics, OpenGL graphics, and no graphics driver.
-- [ ] `RETRONOMICON_AUDIO_BACKEND=NONE` compiles neither SDL_mixer nor OpenAL.
-- [ ] No audio source or dependency remains under `drivers/graphics/`.
-- [ ] All suites pass headless, with SDL + SDL_mixer (currently 56 tests) and with OpenGL + OpenAL (currently 53).
-- [ ] `graphics-verification` reports no mismatches on SDL and OpenGL. It needs a display and must be built by name.
+- [x] Each audio library builds with SDL graphics, OpenGL graphics, and no graphics driver.
+- [x] `RETRONOMICON_AUDIO_BACKEND=NONE` compiles neither SDL_mixer nor OpenAL.
+- [x] No audio source or dependency remains under `drivers/graphics/`.
+- [x] All suites pass headless, with SDL + SDL_mixer (56 tests) and with OpenGL + OpenAL (57 tests including four new cases).
+- [x] `graphics-verification` reports no mismatches on SDL and OpenGL. It needs a display and must be built by name.
 
 ### Then make OpenAL music audible (step 11.5)
 
@@ -60,9 +62,9 @@ Done when:
 silent. Decode Ogg Vorbis with `stb_vorbis.c`, already in `retronomicon/external/stb/`.
 Commit this separately from the move.
 
-- [ ] An Ogg track plays, loops and can be replaced.
-- [ ] The SDL music tests have OpenAL equivalents that run without a sound card.
-- [ ] Remove the "OpenAL music is silent" entry from `docs/status.md`.
+- [x] An Ogg track plays, loops and can be replaced.
+- [x] The SDL music tests have OpenAL equivalents that run without a sound card.
+- [x] Remove the "OpenAL music is silent" entry from `docs/status.md`.
 
 ## Task 2: Delete unused code
 
@@ -83,9 +85,9 @@ with no live equivalent, such as the physics, scripting and conversation input c
 Git history keeps it all, so list those files with the last commit that contains them in
 `docs/status.md`. The phase 12 and 15 games may want them as reference.
 
-- [ ] A fresh configure, build and test run passes on all three backend combinations.
-- [ ] `CLAUDE.md`, `AGENTS.md`, both module READMEs, and the wiki no longer describe the deleted directories as present.
-- [ ] This is a separate commit from the audio move.
+- [x] A fresh configure, build and test run passes on all three backend combinations.
+- [x] `CLAUDE.md`, `AGENTS.md`, both module READMEs, and the wiki no longer describe the deleted directories as present.
+- [x] This is a separate commit from the audio move.
 
 ## Report back
 

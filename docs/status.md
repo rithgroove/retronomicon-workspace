@@ -170,6 +170,36 @@ without a renderer. `TextLabelComponent::setMaxWidth()` wraps a label at a width
 | SDL + SDL_mixer tests | 56/56 passed |
 | `graphics-verification` on SDL and OpenGL | No mismatched pixels |
 
+## Independent audio and cleanup
+
+On 28 December 2026, fresh Linux x86-64 builds with GCC 13.3 and CMake 3.28.3
+passed the following CTest runs. Each cell gives tests passed / tests run.
+All nine builds also ran the five-node conversation example.
+
+| Graphics | No audio | SDL_mixer | OpenAL |
+| --- | --- | --- | --- |
+| None | 53/53 | 56/56 | 57/57 |
+| SDL | 53/53 | 56/56 | 57/57 |
+| OpenGL | 53/53 | 56/56 | 57/57 |
+
+- Each build used a separate directory. SDL used `SDL2TTF_VENDORED=ON` and
+  OpenGL used `GLFW_BUILD_WAYLAND=OFF`. Compile commands confirmed that
+  audio-disabled builds skipped both libraries and SDL_mixer used one SDL2
+  source tree per build.
+- All six graphical builds ran `graphics-demo --once` and `graphics-verification`
+  on X11 with zero mismatched pixels. SDL software rendering also passed.
+- An additional program opened a window and exercised Ogg music, a sound
+  effect and shutdown in all four graphics and audio pairings. The Vulkan
+  scaffold built with SDL_mixer and its three audio tests passed.
+- Both audio-only configurations passed again with address, leak and
+  undefined-behavior checks enabled (56 SDL_mixer tests and 57 OpenAL tests).
+  SDL used dummy audio. OpenAL Soft used its null driver and an in-memory
+  loopback device. The loopback test measured non-silent samples across
+  two passes of a short Ogg clip. No physical speakers were tested.
+- The [muOS package](#phase-7-muos-package) was rebuilt using the existing
+  Debian 11 image with audio disabled. ARM64 audio and physical handheld
+  playback were not tested.
+
 ## Phase 7 muOS package
 
 `./build-muos.sh` cross-builds in a pinned Debian 11 container and stages an application
