@@ -3,6 +3,7 @@
 #include "retronomicon/component/clip_component.h"
 #include "retronomicon/component/screen_space_component.h"
 #include "retronomicon/component/text_label_component.h"
+#include "retronomicon/engine/game_engine.h"
 #include "retronomicon/system/render_system.h"
 
 #ifdef DEMO_SDL
@@ -10,12 +11,14 @@
 #include "retronomicon/graphics/sdl_texture.h"
 #include "retronomicon/graphics/sdl_window.h"
 #include "retronomicon/graphics/renderer/sdl_renderer.h"
+#include "retronomicon/input/sdl_raw_input.h"
 #include "retronomicon/manager/sdl_texture_manager.h"
 #else
 #include "retronomicon/asset/opengl_font_asset.h"
 #include "retronomicon/graphics/opengl_texture.h"
 #include "retronomicon/graphics/opengl_window.h"
 #include "retronomicon/graphics/renderer/opengl_renderer.h"
+#include "retronomicon/input/glfw_raw_input.h"
 #include "retronomicon/manager/opengl_texture_manager.h"
 #endif
 
@@ -372,6 +375,34 @@ bool verifySeams(CaptureRenderer& renderer, graphics::renderer::RenderingServer&
     }
     return report("Panel seams at fractional zoom", gaps);
 }
+// A close request must end the engine loop through the driver's input class.
+template <typename Close>
+bool verifyQuit(std::shared_ptr<input::RawInput> rawInput, Close close) {
+    class Timeout : public scene::Scene {
+    public:
+        explicit Timeout(engine::GameEngine& engine) : Scene("timeout"), m_engine(engine) {}
+        void update(float) override {
+            // Give up instead of hanging.
+            if (++updates == 30) m_engine.stop();
+        }
+        int updates = 0;
+
+    private:
+        engine::GameEngine& m_engine;
+    };
+    rawInput->poll();
+    const bool early = rawInput->isQuitRequested();
+    engine::GameEngine engine(std::make_shared<manager::RenderManager>(nullptr),
+                              std::make_shared<scene::SceneManager>());
+    auto scene = std::make_shared<Timeout>(engine);
+    engine.setScene(scene);
+    engine.setInputModule(std::make_shared<input::InputMap>(), rawInput);
+    close();
+    engine.run();
+    const bool passed = !early && scene->updates < 30;
+    std::cout << "Close request stops the engine: " << (passed ? "yes" : "no") << '\n';
+    return passed;
+}
 } // namespace
 
 int main(int argc, char** argv) try {
@@ -436,7 +467,18 @@ int main(int argc, char** argv) try {
     const bool seamsPassed = verifySeams(renderer, server, texture);
     // Nothing above may leave a viewport or clip behind.
     const bool resetPassed = verifyCorners(renderer, server, texture);
-    return drawingPassed && cornersPassed && pillarPassed && letterPassed && clipPassed &&
+#ifdef DEMO_SDL
+    const bool quitPassed = verifyQuit(std::make_shared<sdl::input::SDLRawInput>(window.getSDLWindow()), [] {
+        SDL_Event event{};
+        event.type = SDL_QUIT;
+        SDL_PushEvent(&event);
+    });
+#else
+    const bool quitPassed = verifyQuit(std::make_shared<opengl::input::GLFWRawInput>(window.getGLFWwindow()), [&] {
+        glfwSetWindowShouldClose(window.getGLFWwindow(), GLFW_TRUE);
+    });
+#endif
+    return quitPassed && drawingPassed && cornersPassed && pillarPassed && letterPassed && clipPassed &&
            viewsPassed && blendPassed && seamsPassed && resetPassed ? 0 : 1;
 } catch (const std::exception& error) {
     std::cerr << "graphics-verification: " << error.what() << '\n';

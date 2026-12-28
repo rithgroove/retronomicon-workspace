@@ -28,7 +28,7 @@ cmake --build build-native --target engine_tests
 (cd build-native && ctest -R 'Atlas crops' --output-on-failure)
 ```
 
-The other suites are `retronomicon-graphics-tests` and `retronomicon-conversation-tests`.
+The other suites are `retronomicon-graphics-tests` and `retronomicon-conversation-tests`. Builds with `SDL_MIXER` add `retronomicon-audio-tests`.
 
 Select backends with `-DRETRONOMICON_GRAPHICS_BACKEND=NONE|SDL|OPENGL|VULKAN|DIRECTX` and `-DRETRONOMICON_AUDIO_BACKEND=NONE|SDL_MIXER|OPENAL|XAUDIO2`. `SDL_MIXER` requires the SDL backend and `OPENAL` requires OpenGL.
 
@@ -78,7 +78,9 @@ The [graphics plan](wiki/Retronomicon-Graphic-refactor-plan.md) tracks phases. P
 - The user has a handheld running muOS (MustardOS), which can stand in. Its model, muOS version, glibc, SDL version, and graphics driver are not known yet. Ask for the model and version. Record any result as muOS on that model, not as ArkOS.
 - The ARM64 build passed all tests, `graphics-verification`, and the staged `--device` demo under QEMU with SDL's software renderer. It was built with Ubuntu's GCC 15 toolchain and needs `GLIBC_2.43`, so it will probably not start on handheld firmware.
 
-### Next step: Docker cross-build (proposed, not built yet)
+### Docker cross-build (done)
+
+`./build-muos.sh` does steps 1, 2, and 4 below and creates `build-muos/Retronomicon/`, a muOS application folder with a launcher. Results are in [docs/status.md](docs/status.md#phase-7-muos-package). Step 3 is still open.
 
 The aim is to test everything except the real device on any x86-64 PC with Docker.
 
@@ -92,6 +94,6 @@ This cannot prove the handheld's GPU driver, screen, buttons, or speed.
 ### Finish on the device
 
 1. Build against a toolchain or sysroot no newer than the device's libraries. The package uses the device's own shared SDL2.
-2. Copy the entire `device/` directory to the handheld. From its parent directory in a session with display access, run `sh device/run-device.sh > graphics.log 2>&1`. Starting it from the muOS menu needs a launcher script, which does not exist yet.
+2. Copy the entire `device/` directory to the handheld. From its parent directory in a session with display access, run `sh device/run-device.sh > graphics.log 2>&1`. For muOS, follow [the package instructions](README.md#package-the-sdl-demo-for-muos) instead.
 3. Watch the five-second fullscreen demo. The 800 × 450 scene must keep its aspect ratio, with the logo centered and the shadow behind it. A successful exit alone cannot confirm the image, so ask for a photo.
 4. Record the model, firmware, OS, CPU, SDL version, video driver, renderer, resolution, and visual result in the status document and wiki. Keep Phase 7 partial until this passes.

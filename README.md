@@ -139,6 +139,25 @@ ARKOS_BUILD_DIR=build-qemu ./build-arkos.sh \
 See [the portability baseline](docs/status.md#phase-0-portability-baseline)
 for the verified configurations and device limitations.
 
+## Package the SDL demo for muOS
+
+This needs only Docker on an x86-64 machine. It cross-builds against glibc 2.31,
+runs the test suites, `graphics-verification`, and the packaged demo under QEMU,
+then checks that the package does not need a newer glibc.
+
+```sh
+./build-muos.sh
+```
+
+The first run downloads the toolchain. Set `MAX_GLIBC` to check against a different
+device limit. To test on a handheld running muOS 2601.0 or newer:
+
+1. Copy the `build-muos/Retronomicon/` folder to `MUOS/application/` on the SD card.
+2. Start **Retronomicon** from Applications. The logo should appear for five seconds,
+   centered and undistorted, with its shadow behind it. Take a photo.
+3. Copy `graphics.log` back from the same folder. It records the board, muOS version,
+   libc, SDL version, video driver, renderer, and output size, even if the demo fails.
+
 ## Stage the SDL demo for ARM64 Linux
 
 Use a compiler and sysroot matched to the device. Set `SDK` to the toolchain

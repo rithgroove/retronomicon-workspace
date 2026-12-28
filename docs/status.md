@@ -137,6 +137,43 @@ clip reach the driver as one batch. OpenGL draws each batch with one call.
 transparency inside one batch, and panel seams at 12 fractional zoom levels. All had
 zero mismatched pixels. The Vulkan scaffold still compiles.
 
+## Phase 9 runtime safety
+
+The [roadmap](../wiki/Runtime-and-ARM64-roadmap.md) lists the phases after 8.
+
+- `GameEngine::changeScene()` waits for the current update to finish, shuts down the
+  active scene, then starts the next one. Requesting the active scene restarts it.
+- Scenes and their systems no longer keep the engine alive.
+- An action is active while any of its keys is pressed.
+- `RawInput::isQuitRequested()` reports a window close request, and `GameEngine::run()` stops.
+- `SDLAudioPlayer` frees the previous track. A track that fails to load leaves the current one playing.
+
+| Check on Linux x86-64 | Result |
+| --- | --- |
+| Headless and OpenGL + OpenAL tests | 44/44 passed |
+| SDL + SDL_mixer tests, including three audio tests | 47/47 passed |
+| Headless and SDL audio tests with address and undefined-behavior sanitizers | Clean |
+| `graphics-verification` on SDL and OpenGL, including a close request | Passed |
+
+The Vulkan build has not been repeated since these changes.
+
+## Phase 7 muOS package
+
+`./build-muos.sh` cross-builds in a pinned Debian 11 container and stages an application
+folder for muOS ([instructions](../README.md#package-the-sdl-demo-for-muos)).
+
+| Check under QEMU | Result |
+| --- | --- |
+| Core engine, graphics and conversation suites | 44/44 passed |
+| `graphics-verification`, SDL software renderer | Passed |
+| Packaged five-second `--device` demo, dummy video | Passed at 1024 × 768 |
+| Runtime requirements | `GLIBC_2.27`, SDL2, and no `libstdc++` |
+
+An ARM64 SDL2 library in the [muOS sources](https://github.com/MustardOS/internal) needs
+`GLIBC_2.38`, so current releases should be able to load this package. The launcher
+follows the muOS 2601 application format and has only run against a mock of it.
+**The run on a physical handheld is still open.**
+
 ## Important Boundaries
 
 - The core engine owns scene traversal and orchestration. The shared graphics library exposes `Retronomicon::Graphics` and depends on `Retronomicon::Core`.
@@ -151,6 +188,7 @@ zero mismatched pixels. The Vulkan scaffold still compiles.
 ## Known Constraints
 
 - SDL_mixer still depends on SDL2/SDL2_mixer vendored in `drivers/graphics/sdl/`.
+- OpenAL music is silent. `OpenALMusicAsset::load()` does not decode the file yet.
 - OpenAL still depends on OpenAL vendored in `drivers/graphics/opengl/`.
 - Audio can be selected independently in CMake, but dependency vendoring still couples `SDL_MIXER` to SDL and `OPENAL` to OpenGL.
 - The graphical conversation example has not been rebuilt on top of the current backend interfaces.
