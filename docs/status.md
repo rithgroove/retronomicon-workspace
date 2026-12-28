@@ -200,6 +200,23 @@ All nine builds also ran the five-node conversation example.
   Debian 11 image with audio disabled. ARM64 audio and physical handheld
   playback were not tested.
 
+## Conversation game
+
+`examples/conversation-example/` is a playable visual novel ([how to play](../examples/conversation-example/README.md)).
+Its scene, `DialogueScene`, is part of `retronomicon-conversation`. The splash and menu scenes
+now use drawing units and keep their images between visits.
+
+| Check, 28 December 2026 | Result |
+| --- | --- |
+| Tests: headless, SDL + SDL_mixer, OpenGL + OpenAL | 78/78, 89/89 and 82/82 passed |
+| SDL tests with address, leak and undefined-behavior sanitizers | 86/86 passed, ignoring leaks from SDL's D-Bus setup |
+| ARM64 suites under QEMU, including the game's tests | Passed |
+| Installed SDL and OpenGL games, in a container without the source tree | Played from splash to exit with real key events on X11 |
+| Separate CMake project that adds this workspace as a subdirectory | Built and ran, headless only |
+
+Sound was sent to a null device, so nobody has listened to it yet. The game has not run on
+ARM64 graphics, on the handheld or with a physical gamepad.
+
 ## Menus, portraits and SDL text
 
 - `MenuListComponent` tracks a selection, skips disabled items, wraps at the ends and reports

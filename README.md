@@ -20,6 +20,7 @@ should happen next, see `docs/status.md`.
 - `retronomicon-card-battle/`: card battle module.
 - `examples/graphics-demo/` draws the same layered scene with SDL or OpenGL.
 - `examples/conversation-console/`: backend-neutral conversation data example.
+- `examples/conversation-example/`: short visual novel with two endings, on SDL or OpenGL ([how to play](examples/conversation-example/README.md)).
 - `sandbox/`: legacy sample app; opt in while it is migrated to backend-neutral APIs.
 - `asset/`: shared runtime assets for examples.
 

@@ -6,6 +6,10 @@ message(STATUS "==== Processing ${CMAKE_CURRENT_LIST_FILE} ====")
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# SDL turns on BUILD_SHARED_LIBS while it is configured. Libraries added before it stay
+# static on the first run and are then linked into the shared ones added after it.
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
@@ -83,6 +87,7 @@ endif()
 
 if(RETRONOMICON_BUILD_CONVERSATION_EXAMPLE)
     add_subdirectory(examples/conversation-console)
+    add_subdirectory(examples/conversation-example)
 endif()
 
 message(STATUS "Retronomicon graphics backend: ${RETRONOMICON_GRAPHICS_BACKEND}")
