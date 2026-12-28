@@ -200,6 +200,28 @@ All nine builds also ran the five-node conversation example.
   Debian 11 image with audio disabled. ARM64 audio and physical handheld
   playback were not tested.
 
+## Gamepad and input handling
+
+- `Key::PadA` to `Key::PadMenu` read the D-pad, face, shoulder, trigger, Select, Start and
+  Menu buttons of any connected gamepad. Analog sticks are not supported.
+- A key can trigger several actions. `InputMap::unbindActions()` clears a key before rebinding.
+- A key, mouse button or SDL gamepad button pressed and released between two frames counts
+  as pressed for one frame. GLFW reports only the current gamepad state, so a gamepad tap
+  that short is still missed with OpenGL.
+- A window close request stops the engine even without an input map.
+
+| Check, 28 December 2026 | Result |
+| --- | --- |
+| SDL + SDL_mixer tests, including eight for SDL input | 66/66 passed |
+| OpenGL + OpenAL tests | 59/59 passed |
+| SDL tests with address, leak and undefined-behavior sanitizers | 63/63 passed, ignoring leaks from SDL's D-Bus setup |
+| SDL input tests on ARM64 under QEMU | 8/8 passed |
+| Real key and mouse events in a GLFW window on X11 | Taps, holds and releases correct |
+| `graphics-verification` on SDL and OpenGL | No mismatched pixels |
+
+The SDL tests simulate gamepads, including muOS's button mapping for the RG35XX SP. No
+physical gamepad has been tested, and GLFW gamepad input has only been compiled.
+
 ## Phase 7 muOS package
 
 `./build-muos.sh` cross-builds in a pinned Debian 11 container and stages an application
@@ -224,8 +246,11 @@ for the RG35XX-H, after verifying the image's checksum.
 | Does muOS list and start the package? | Yes, in the muOS menu on a PC with an x86-64 build of the demo ([`run-muos-pc.sh`](../README.md#preview-the-demo-in-the-muos-menu-on-a-pc)). The 800 × 450 scene was centered and undistorted at 640 × 480. |
 
 If the handheld shows a black screen, check the default SDL and its `mali` driver first.
-**The run on a physical handheld is still open.** Its model and muOS version are not known
-yet, so these results may not apply to it.
+The target handheld is an Anbernic RG35XX SP, a flip model with a D-pad and no analog
+sticks. Its own 2612 image has the same glibc and SDL2 libraries and the same 640 × 480
+screen. The package also ran with that image's libraries under QEMU.
+
+**The run on the physical handheld is still open.** Its installed muOS version is not known yet.
 
 ## Important Boundaries
 
