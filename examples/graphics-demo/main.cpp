@@ -1,3 +1,5 @@
+#include "retronomicon/component/sprite_component.h"
+#include "retronomicon/system/render_system.h"
 #include "retronomicon/graphics/renderer/rendering_server.h"
 #include "retronomicon/graphics/texture/texture_manager.h"
 
@@ -20,22 +22,27 @@ using namespace retronomicon;
 constexpr int width = 800;
 constexpr int height = 450;
 
-void drawScene(graphics::renderer::RenderingServer& server, const graphics::TexturePtr& logo) {
-    graphics::renderer::DrawCommand command;
-    command.texture = logo;
-    command.source = math::Rect(0, 0, logo->getWidth(), logo->getHeight());
-    command.destination = math::Rect(100, 165, 600, 120);
-    command.layer = 1;
+std::shared_ptr<entity::Entity> makeScene(graphics::ITextureFactory& factory) {
+    auto root = std::make_shared<entity::Entity>("logo");
+    auto shadow = std::make_shared<entity::Entity>("shadow");
+    root->addChildEntity(shadow);
+    auto image = std::make_shared<asset::ImageAsset>(DEMO_LOGO);
+    const float scale = (width * 0.84f) / image->getWidth();
+    root->addComponent<component::TransformComponent>(width / 2, height / 2, 0, scale, scale);
+    shadow->addComponent<component::TransformComponent>(5, 7, 0, scale, scale);
 
-    server.beginFrame();
-    server.submit(command);
+    auto textures = std::make_shared<graphics::TextureManager>(factory);
+    if (!textures->createTexture(image)) throw std::runtime_error("Could not create logo texture");
 
-    // Submit the shadow last to exercise layer ordering and tint alpha.
-    command.layer = 0;
-    command.destination = math::Rect(108, 175, 600, 120);
-    command.tint = graphics::Color(0, 0, 0, 0.5f);
-    server.submit(command);
-    server.endFrame();
+    auto logo = root->addComponent<component::SpriteComponent>(image);
+    logo->generateTexture(textures);
+    // The child is submitted last but its lower layer puts it behind the logo.
+    auto shade = shadow->addComponent<component::SpriteComponent>(image);
+    shade->generateTexture(textures);
+    shade->setLayer(-1);
+    shade->setTint(graphics::Color(0, 0, 0, 0.5f));
+    root->start();
+    return root;
 }
 } // namespace
 
@@ -53,9 +60,7 @@ int main(int argc, char** argv) try {
     opengl::manager::OpenGLTextureManager factory;
 #endif
     renderer.init();
-    graphics::TextureManager textures(factory);
-    auto logo = textures.createTexture(std::make_shared<asset::ImageAsset>(DEMO_LOGO));
-    if (!logo) throw std::runtime_error("Could not create logo texture");
+    auto root = makeScene(factory);
     graphics::renderer::RenderingServer server(renderer);
 
     do {
@@ -65,7 +70,9 @@ int main(int argc, char** argv) try {
             if (event.type == SDL_QUIT) return 0;
         }
 #endif
-        drawScene(server, logo);
+        server.beginFrame();
+        system::RenderSystem::submit(*root, server);
+        server.endFrame();
     } while (!once && !renderer.shouldClose());
     return 0;
 } catch (const std::exception& error) {

@@ -157,7 +157,18 @@ cmake --build build-demo-gl --target graphics-demo
 On X11-only Linux systems, add `-DGLFW_BUILD_WAYLAND=OFF` to the OpenGL
 configuration. Omit `--once` to keep the window open. Look for the centered
 logo above a translucent shadow. Both drivers use the same command queue.
-The existing ECS components still draw through `RenderManager`.
+The demo uses two ECS sprites and the transparent `asset/image/retronomicon_logo_v2.png`.
+The shadow is submitted second and drawn first because it has a lower layer.
+
+### Queue a component draw
+
+Custom `Renderable` components implement `void submit(RenderingServer& server) const`
+in place of `render(shared_ptr<IRenderer>)`. Call the protected `submitQuad` helper
+with the texture, source, destination, rotation, and optional tint.
+`RenderSystem` visits parents before children and skips invisible subtrees.
+Use `hide()` to suppress one component. Set `setLayer()` and `setZIndex()` for
+explicit ordering. Equal keys preserve submission order. The engine owns
+the frame boundaries and presents once after collecting all draws.
 
 ## Optional Modules
 
