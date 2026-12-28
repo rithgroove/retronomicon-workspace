@@ -202,7 +202,7 @@ follows the muOS 2601 application format and has only run against a mock of it.
 
 ## Known Constraints
 
-- OpenAL music is silent. `OpenALMusicAsset::load()` does not decode the file yet.
+- OpenAL decodes whole mono or stereo Ogg Vorbis tracks into memory. Streaming and fades remain unimplemented.
 - The graphical conversation example has not been rebuilt on top of the current backend interfaces.
 
 ## Recommended Next Work

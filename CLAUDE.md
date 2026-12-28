@@ -28,7 +28,7 @@ cmake --build build-native --target engine_tests
 (cd build-native && ctest -R 'Atlas crops' --output-on-failure)
 ```
 
-The other suites are `retronomicon-graphics-tests` and `retronomicon-conversation-tests`. Builds with `SDL_MIXER` add `retronomicon-audio-tests`.
+The other suites are `retronomicon-graphics-tests` and `retronomicon-conversation-tests`. Builds with `SDL_MIXER` or `OPENAL` add `retronomicon-audio-tests`.
 
 Select backends with `-DRETRONOMICON_GRAPHICS_BACKEND=NONE|SDL|OPENGL|VULKAN|DIRECTX` and `-DRETRONOMICON_AUDIO_BACKEND=NONE|SDL_MIXER|OPENAL|XAUDIO2`. Audio and graphics selections are independent. OpenAL Soft requires a C++20 compiler.
 
