@@ -66,12 +66,16 @@ Commit this separately from the move.
 
 ## Task 2: Delete unused code
 
-About 2,100 lines in 33 files. The build files do not compile these directories:
+About 2,100 lines in 33 files. No source file in these directories is compiled:
 
 - `retronomicon/src/lib/`
 - `retronomicon/src/core/`
 - `retronomicon/src/audio/`
 - `retronomicon-conversation/src/lib/conversation/`
+
+**Keep the conversation module's build file.** `retronomicon-conversation/src/CMakeLists.txt`
+adds `lib/conversation/`, whose `CMakeLists.txt` defines the live library from
+`src/conversation/`. Move that definition before deleting the directory.
 
 Before deleting each one, search for includes and CMake references, including in
 `sandbox/`, `retronomicon-card-battle/` and `retronomicon-platformer/`. Look for behavior
