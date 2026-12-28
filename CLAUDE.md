@@ -75,7 +75,7 @@ Inspect each affected submodule's branch before committing, since some check out
 The [graphics plan](wiki/Retronomicon-Graphic-refactor-plan.md) tracks phases. Phases 0–6 and 8 are complete on SDL and OpenGL, and the plan's [phase 8 breakdown](wiki/Retronomicon-Graphic-refactor-plan.md#phase-8-breakdown) explains how the parts fit together. High-DPI output is untested. **Phase 7 still needs one run on physical ARM64 hardware.**
 
 - The ArkOS handheld is dead (power chip), so do not plan around it or suggest reflashing it.
-- The user has an Anbernic RG35XX SP running muOS (MustardOS), which can stand in. It is a flip handheld with a 640 × 480 screen, a D-pad and no analog sticks. Its installed muOS version is not known yet. Record any result as muOS on that model, not as ArkOS.
+- The user has an Anbernic RG35XX SP running muOS (MustardOS), which can stand in. It is a flip handheld with a 640 × 480 screen, a D-pad and no analog sticks. It runs muOS 2502.0 PIXIE (glibc 2.38), which lacks `SETUP_APP`. The user played The Scoop on it on 29 December 2026 with working graphics and sound. `graphics.log` and `game.log` are in `/mnt/mmc/MUOS/application/` on the device and still need reading. Record any result as muOS on that model, not as ArkOS.
 - The ARM64 build passed all tests, `graphics-verification`, and the staged `--device` demo under QEMU with SDL's software renderer. It was built with Ubuntu's GCC 15 toolchain and needs `GLIBC_2.43`, so it will probably not start on handheld firmware.
 
 ### Docker cross-build (done)

@@ -296,10 +296,17 @@ screen. The package also ran with that image's libraries under QEMU.
 | Runtime requirements | `GLIBC_2.27`, SDL2, and no `libstdc++` |
 | muOS menu on a PC, x86-64 build | Listed with its icon, started, played by keyboard and returned to the menu |
 
-Video and sound used dummy devices under QEMU. The handheld's screen, buttons, sound and speed
-are untested, so phase 13 stays partial.
+Video and sound used dummy devices under QEMU.
 
-**The run on the physical handheld is still open.** Its installed muOS version is not known yet.
+**On the physical handheld, 29 December 2026:** The Scoop was installed over Wi-Fi on an Anbernic
+RG35XX SP running muOS 2502.0 PIXIE (glibc 2.38, SDL 2.28.5 with its `mali` driver). The user played
+it to more than one ending and reported that it runs well, with graphics and sound working.
+`game.log` has not been read yet, so the renderer and output size are not recorded.
+
+This muOS version has no `SETUP_APP`, so both launchers now set up SDL themselves when it is missing.
+
+**Still open for phase 7:** the logo demo is installed on the handheld, but its `graphics.log` and a
+photo have not been checked yet.
 
 ## Important Boundaries
 
