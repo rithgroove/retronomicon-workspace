@@ -10,6 +10,7 @@ graphics, audio, and gameplay modules.
 | Math and assets | `Retronomicon::Core` | Builds independently from `retronomicon/core/`. |
 | Engine | `retronomicon` | Builds and runs Catch2 tests. |
 | Conversation data | `retronomicon-conversation` | Builds, validates JSON, and has traversal tests. |
+| Platformer | `retronomicon-platformer` | The rules of a level build and have tests, including one that plays a level to the end. Drawing and sound are [planned](../wiki/Platformer-Plan.md). |
 | Conversation console | `conversation-console` | Builds and runs without graphics/audio backends. |
 | Shared graphics | `retronomicon-graphics` | Stable draw ordering, frame submission, and a per-context texture cache. |
 | Graphics demo | `graphics-demo` | Explicit target for SDL and OpenGL. Pass `--once` to render a single frame. |

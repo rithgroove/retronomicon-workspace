@@ -17,6 +17,7 @@ should happen next, see `docs/status.md`.
 - `drivers/graphics/directx/`: DirectX backend placeholder target.
 - `retronomicon-audio/`: audio backend targets for SDL_mixer, OpenAL, and XAudio2 scaffold.
 - `retronomicon-conversation/`: backend-neutral visual-novel conversation data and traversal module.
+- `retronomicon-platformer/`: platformer rules: collision, movement, level files and a playable world without drawing.
 - `retronomicon-card-battle/`: card battle module.
 - `examples/graphics-demo/` draws the same layered scene with SDL or OpenGL.
 - `examples/conversation-console/`: backend-neutral conversation data example.

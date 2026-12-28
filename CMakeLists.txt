@@ -22,6 +22,7 @@ set(RETRONOMICON_AUDIO_BACKEND "NONE" CACHE STRING "Audio backend: NONE, SDL_MIX
 set_property(CACHE RETRONOMICON_AUDIO_BACKEND PROPERTY STRINGS NONE SDL_MIXER OPENAL XAUDIO2)
 
 option(RETRONOMICON_BUILD_CONVERSATION "Build the backend-neutral conversation module" ON)
+option(RETRONOMICON_BUILD_PLATFORMER "Build the platformer module" ON)
 option(RETRONOMICON_BUILD_CARD_BATTLE "Build the legacy card battle module" OFF)
 option(RETRONOMICON_BUILD_SANDBOX "Build the legacy sandbox executable" OFF)
 option(RETRONOMICON_BUILD_CONVERSATION_EXAMPLE "Build the backend-neutral conversation console example" ON)
@@ -68,6 +69,10 @@ endif()
 
 if(RETRONOMICON_BUILD_CONVERSATION OR RETRONOMICON_BUILD_CONVERSATION_EXAMPLE)
     add_subdirectory(retronomicon-conversation retronomicon_conversation_build)
+endif()
+
+if(RETRONOMICON_BUILD_PLATFORMER)
+    add_subdirectory(retronomicon-platformer retronomicon_platformer_build)
 endif()
 
 if(RETRONOMICON_BUILD_CARD_BATTLE)
