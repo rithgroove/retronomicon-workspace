@@ -8,6 +8,7 @@
 #ifdef DEMO_SDL
 #include "retronomicon/graphics/sdl_window.h"
 #include "retronomicon/graphics/renderer/sdl_renderer.h"
+#include "retronomicon/input/sdl_raw_input.h"
 #include "retronomicon/manager/sdl_texture_manager.h"
 #else
 #include "retronomicon/graphics/opengl_window.h"
@@ -18,6 +19,7 @@
 #include <algorithm>
 #include <chrono>
 #include <iostream>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -114,6 +116,68 @@ void runBenchmark(graphics::renderer::IRenderer& renderer, const entity::Entity&
               << " texture_changes=" << stats.textureChanges
               << " median_frame_ms=" << times[frames / 2] << " frames=" << frames << std::endl;
 }
+
+#ifdef DEMO_SDL
+// Logs what a handheld run needs to show: which gamepads SDL found, and each button press.
+class ButtonCheck {
+public:
+    ButtonCheck() {
+        std::cout << "Gamepads: " << SDL_NumJoysticks() << '\n';
+        for (int i = 0; i < SDL_NumJoysticks(); ++i) {
+            const char* name = SDL_JoystickNameForIndex(i);
+            char guid[33];
+            SDL_JoystickGetGUIDString(SDL_JoystickGetDeviceGUID(i), guid, sizeof(guid));
+            char* mapping = SDL_GameControllerMappingForDeviceIndex(i);
+            std::cout << "  " << (name ? name : "unnamed") << " guid=" << guid
+                      << " mapping=" << (mapping ? mapping : "none, so its buttons cannot be read") << '\n';
+            SDL_free(mapping);
+        }
+        std::cout << std::flush;
+    }
+
+    // Returns whether a button went down in this frame.
+    bool update(const input::RawInput& input) {
+        bool any = false;
+        for (auto& button : m_buttons) {
+            const bool down = input.isKeyPressed(button.key);
+            if (down && !button.down) {
+                // Flush each press, so the log survives a crash.
+                std::cout << "Button: " << button.name << std::endl;
+                button.seen = any = true;
+            }
+            button.down = down;
+        }
+        return any;
+    }
+
+    void report() const {
+        std::cout << "Buttons not pressed:";
+        bool none = true;
+        for (const auto& button : m_buttons) {
+            if (!button.seen) {
+                std::cout << ' ' << button.name;
+                none = false;
+            }
+        }
+        std::cout << (none ? " none" : "") << std::endl;
+    }
+
+private:
+    struct Button {
+        input::Key key;
+        const char* name;
+        bool down = false;
+        bool seen = false;
+    };
+    Button m_buttons[15] = {
+        {input::Key::PadUp, "Up"}, {input::Key::PadDown, "Down"},
+        {input::Key::PadLeft, "Left"}, {input::Key::PadRight, "Right"},
+        {input::Key::PadA, "A"}, {input::Key::PadB, "B"}, {input::Key::PadX, "X"}, {input::Key::PadY, "Y"},
+        {input::Key::PadL1, "L1"}, {input::Key::PadR1, "R1"}, {input::Key::PadL2, "L2"}, {input::Key::PadR2, "R2"},
+        {input::Key::PadSelect, "Select"}, {input::Key::PadStart, "Start"}, {input::Key::PadMenu, "Menu"},
+    };
+};
+#endif
 } // namespace
 
 int main(int argc, char** argv) try {
@@ -167,21 +231,25 @@ int main(int argc, char** argv) try {
     server.setLogicalSize(width, height);
 
 #ifdef DEMO_SDL
-    const auto start = SDL_GetTicks();
+    constexpr Uint32 idleLimit = 10000; // Milliseconds without a button press
+    sdl::input::SDLRawInput input(window.getSDLWindow());
+    std::optional<ButtonCheck> buttons;
+    if (device) buttons.emplace();
+    auto lastPress = SDL_GetTicks();
 #endif
     do {
 #ifdef DEMO_SDL
-        SDL_Event event;
-        while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_QUIT) return 0;
-        }
+        input.poll();
+        if (input.isQuitRequested()) return 0;
+        if (buttons && buttons->update(input)) lastPress = SDL_GetTicks();
 #endif
         server.beginFrame();
         system::RenderSystem::submitScene(*root, server);
         server.endFrame();
 #ifdef DEMO_SDL
-        if (device && SDL_GetTicks() - start >= 5000) {
-            std::cout << "Completed five-second display check.\n";
+        if (buttons && SDL_GetTicks() - lastPress >= idleLimit) {
+            buttons->report();
+            std::cout << "Completed display and button check.\n";
             break;
         }
 #endif

@@ -94,5 +94,5 @@ This cannot prove the handheld's GPU driver, screen, buttons, or speed.
 
 1. Build against a toolchain or sysroot no newer than the device's libraries. The package uses the device's own shared SDL2.
 2. Copy the entire `device/` directory to the handheld. From its parent directory in a session with display access, run `sh device/run-device.sh > graphics.log 2>&1`. For muOS, follow [the package instructions](README.md#package-the-sdl-demo-for-muos) instead.
-3. Watch the five-second fullscreen demo. The 800 × 450 scene must keep its aspect ratio, with the logo centered and the shadow behind it. A successful exit alone cannot confirm the image, so ask for a photo.
+3. Watch the fullscreen demo, then press each button once. It closes after 10 seconds without a press, and `graphics.log` lists the presses and any buttons not seen. The 800 × 450 scene must keep its aspect ratio, with the logo centered and the shadow behind it. A successful exit alone cannot confirm the image, so ask for a photo.
 4. Record the model, firmware, OS, CPU, SDL version, video driver, renderer, resolution, and visual result in the status document and wiki. Keep Phase 7 partial until this passes.

@@ -1,5 +1,5 @@
 #!/bin/sh
-# HELP: Shows the Retronomicon logo for five seconds and saves graphics.log
+# HELP: Press every button, then wait 10 seconds. Saves graphics.log
 # ICON: retronomicon
 # GRID: Retronomicon
 

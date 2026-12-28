@@ -156,10 +156,13 @@ The first run downloads the toolchain. Set `MAX_GLIBC` to check against a differ
 device limit. To test on a handheld running muOS 2601.0 or newer:
 
 1. Copy the `build-muos/Retronomicon/` folder to `MUOS/application/` on the SD card.
-2. Start **Retronomicon** from Applications. The logo should appear for five seconds,
-   centered and undistorted, with its shadow behind it. Take a photo.
-3. Copy `graphics.log` back from the same folder. It records the board, muOS version,
-   libc, SDL version, video driver, renderer, and output size, even if the demo fails.
+2. Start **Retronomicon** from Applications. The logo should be centered and undistorted,
+   with its shadow behind it. Take a photo.
+3. Press each button once: D-pad, A, B, X, Y, L1, R1, L2, R2, Select, Start and Menu.
+   Nothing changes on the screen. The demo closes 10 seconds after the last press.
+4. Copy `graphics.log` back from the same folder. It records the board, muOS version,
+   libc, SDL version, video driver, renderer, output size, gamepad mapping and each button
+   press, even if the demo fails.
 
 ## Preview the demo in the muOS menu on a PC
 
@@ -201,8 +204,8 @@ cmake --install build-device --component graphics-device --prefix "$PWD/build-de
 
 Copy the entire `device/` directory to the handheld. From a session with
 display access, run `sh device/run-device.sh > graphics.log 2>&1`. The launcher
-records system and SDL details, displays the 800 × 450 scene fullscreen for
-five seconds, and exits automatically. Check that the logo is centered, its
+records system and SDL details, displays the 800 × 450 scene fullscreen, logs each
+gamepad button press, and exits after 10 seconds without one. Check that the logo is centered, its
 proportions are preserved, and the shadow appears behind it. Save the log,
 device model, firmware version, and visual result together. If the loader fails,
 compare `readelf -V build-device/device/graphics-demo` with the device runtime.

@@ -231,7 +231,8 @@ folder for muOS ([instructions](../README.md#package-the-sdl-demo-for-muos)).
 | --- | --- |
 | Core engine, graphics and conversation suites after cleanup (28 December 2026) | 53/53 passed |
 | `graphics-verification`, SDL software renderer | Passed |
-| Packaged five-second `--device` demo, dummy video | Passed at 1024 × 768 |
+| Packaged `--device` demo, dummy video | Passed at 1024 × 768 |
+| Button check in the `--device` demo, x86-64 package | A simulated gamepad with the RG35XX SP mapping logged 14 presses and reported Menu, which was left out, as not pressed |
 | Runtime requirements | `GLIBC_2.27`, SDL2, and no `libstdc++` |
 
 On 28 December 2026 the package was also checked against files from the official
