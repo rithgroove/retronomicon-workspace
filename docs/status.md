@@ -17,8 +17,8 @@ graphics, audio, and gameplay modules.
 | OpenGL graphics | `retronomicon-opengl` | Builds as a graphics/input/font backend. |
 | Vulkan graphics | `retronomicon-vulkan` | Builds as a scaffold using SDL for window/surface creation. |
 | DirectX graphics | `retronomicon-directx` | Builds as a placeholder target. |
-| SDL_mixer audio | `retronomicon-audio-sdl-mixer` | Builds when `RETRONOMICON_GRAPHICS_BACKEND=SDL`. |
-| OpenAL audio | `retronomicon-audio-openal` | Builds when `RETRONOMICON_GRAPHICS_BACKEND=OPENGL`. |
+| SDL_mixer audio | `retronomicon-audio-sdl-mixer` | Builds with SDL, OpenGL or no graphics driver. |
+| OpenAL audio | `retronomicon-audio-openal` | Builds with SDL, OpenGL or no graphics driver. |
 | XAudio2 audio | `retronomicon-audio-xaudio2` | Scaffold only. |
 
 ## Phase 0 portability baseline
@@ -202,16 +202,12 @@ follows the muOS 2601 application format and has only run against a mock of it.
 
 ## Known Constraints
 
-- SDL_mixer still depends on SDL2/SDL2_mixer vendored in `drivers/graphics/sdl/`.
 - OpenAL music is silent. `OpenALMusicAsset::load()` does not decode the file yet.
-- OpenAL still depends on OpenAL vendored in `drivers/graphics/opengl/`.
-- Audio can be selected independently in CMake, but dependency vendoring still couples `SDL_MIXER` to SDL and `OPENAL` to OpenGL.
 - The graphical conversation example has not been rebuilt on top of the current backend interfaces.
 
 ## Recommended Next Work
 
 1. Add a graphical `conversation-example` that consumes `ConversationDocument` and `ConversationState`.
-2. Move SDL_mixer/OpenAL source and dependency discovery fully into `retronomicon-audio`.
-3. Add a concrete XAudio2 implementation in `retronomicon-audio`.
-4. Replace legacy sandbox code with backend-neutral examples.
-5. Add adapter tests for input mapping and audio cue dispatch.
+2. Add a concrete XAudio2 implementation in `retronomicon-audio`.
+3. Replace legacy sandbox code with backend-neutral examples.
+4. Add adapter tests for input mapping and audio cue dispatch.

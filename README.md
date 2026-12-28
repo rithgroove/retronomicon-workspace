@@ -70,9 +70,11 @@ cmake -S . -B build-openal \
   -DRETRONOMICON_AUDIO_BACKEND=OPENAL
 ```
 
-`SDL_MIXER` currently requires the SDL submodule because SDL2_mixer is vendored
-there. `OPENAL` currently requires the OpenGL submodule because OpenAL is
-vendored there. `XAUDIO2` is still a target scaffold.
+Both audio backends work with either graphics driver or with graphics set to
+`NONE`. Link the selected audio target separately. The audio module provides
+SDL2 when the graphics driver does not already build it. OpenAL Soft requires
+a C++20 compiler. With audio set to `NONE`, CMake skips both audio libraries.
+`XAUDIO2` is still a target scaffold.
 
 Supported values are:
 

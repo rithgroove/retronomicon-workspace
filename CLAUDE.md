@@ -30,7 +30,7 @@ cmake --build build-native --target engine_tests
 
 The other suites are `retronomicon-graphics-tests` and `retronomicon-conversation-tests`. Builds with `SDL_MIXER` add `retronomicon-audio-tests`.
 
-Select backends with `-DRETRONOMICON_GRAPHICS_BACKEND=NONE|SDL|OPENGL|VULKAN|DIRECTX` and `-DRETRONOMICON_AUDIO_BACKEND=NONE|SDL_MIXER|OPENAL|XAUDIO2`. `SDL_MIXER` requires the SDL backend and `OPENAL` requires OpenGL.
+Select backends with `-DRETRONOMICON_GRAPHICS_BACKEND=NONE|SDL|OPENGL|VULKAN|DIRECTX` and `-DRETRONOMICON_AUDIO_BACKEND=NONE|SDL_MIXER|OPENAL|XAUDIO2`. Audio and graphics selections are independent. OpenAL Soft requires a C++20 compiler.
 
 `graphics-demo` and `graphics-verification` exist only for SDL and OpenGL. They need a display and are excluded from the default build and CTest, so build them by name. After changing drawing code or a driver, run both on each driver ([commands](README.md#compare-graphics-drivers)). `graphics-verification` checks framebuffer pixels.
 
