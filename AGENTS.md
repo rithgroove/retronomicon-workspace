@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This repository is a C++17 CMake workspace for Retronomicon modules. The base engine lives in `retronomicon/`. Graphics backends live in `retronomicon-sdl/`, `retronomicon-opengl/`, `retronomicon-vulkan/`, and `retronomicon-directx/`; audio backend targets live in `retronomicon-audio/`. Gameplay modules live in `retronomicon-conversation/`, `retronomicon-card-battle/`, and `retronomicon-platformer/`. Active examples live under `examples/`; legacy experiments live under `sandbox/`. Public headers live under each module's `include/` tree, with implementations under `src/`. Shared runtime data is in `asset/`. Treat `external/` folders as vendored dependency code unless intentionally updating third-party libraries.
+This repository is a C++17 CMake workspace for Retronomicon modules. The base engine lives in `retronomicon/`. Graphics backends live under `drivers/graphics/{sdl,opengl,vulkan,directx}/`. Audio players and their dependencies live in `retronomicon-audio/`. Gameplay modules live in `retronomicon-conversation/`, `retronomicon-card-battle/`, and `retronomicon-platformer/`. Active examples live under `examples/`; legacy experiments live under `sandbox/`. Public headers live under each module's `include/` tree, with implementations under `src/`. Shared runtime data is in `asset/`. Treat `external/` folders as vendored dependency code unless intentionally updating third-party libraries.
 
 ## Build, Test, and Development Commands
 
@@ -11,8 +11,8 @@ This repository is a C++17 CMake workspace for Retronomicon modules. The base en
 - `cmake -S . -B build-sdl -DRETRONOMICON_GRAPHICS_BACKEND=SDL`: configures with the SDL backend.
 - `cmake -S . -B build-opengl -DRETRONOMICON_GRAPHICS_BACKEND=OPENGL`: configures with the OpenGL backend.
 - `cmake -S . -B build-vulkan -DRETRONOMICON_GRAPHICS_BACKEND=VULKAN`: configures with the Vulkan backend.
-- `cmake -S . -B build-sdl-audio -DRETRONOMICON_GRAPHICS_BACKEND=SDL -DRETRONOMICON_AUDIO_BACKEND=SDL_MIXER`: builds the SDL_mixer audio target.
-- `cmake -S . -B build-openal -DRETRONOMICON_GRAPHICS_BACKEND=OPENGL -DRETRONOMICON_AUDIO_BACKEND=OPENAL`: builds the OpenAL audio target.
+- `cmake -S . -B build-sdl-audio -DRETRONOMICON_GRAPHICS_BACKEND=SDL -DRETRONOMICON_AUDIO_BACKEND=SDL_MIXER`: configures SDL graphics with SDL_mixer.
+- `cmake -S . -B build-openal -DRETRONOMICON_GRAPHICS_BACKEND=OPENGL -DRETRONOMICON_AUDIO_BACKEND=OPENAL`: configures OpenGL graphics with OpenAL.
 - `cmake --build build --target conversation-console`: builds the backend-neutral conversation data example.
 - `./build/bin/conversation-console`: runs the default `asset/conversation/conversation.json` traversal.
 
@@ -24,7 +24,7 @@ Use C++17 and match the surrounding style. Source and header filenames use lower
 
 ## Testing Guidelines
 
-The base engine uses Catch2 tests in `retronomicon/tests/`, and conversation tests live in `retronomicon-conversation/tests/`. Test files follow `test_*.cpp`; add focused cases with `TEST_CASE("behavior", "[tag]")`. The `engine_tests` and `retronomicon-conversation-tests` targets run during normal CMake builds. For backend changes, verify at least the touched backend target, for example `cmake --build build-vulkan --target retronomicon-vulkan`.
+SDL_mixer and OpenAL can also build without graphics. Both provide `retronomicon-audio-tests` for headless playback checks. The base engine uses Catch2 tests in `retronomicon/tests/`, and conversation tests live in `retronomicon-conversation/tests/`. Test files follow `test_*.cpp`; add focused cases with `TEST_CASE("behavior", "[tag]")`. The `engine_tests` and `retronomicon-conversation-tests` targets run during normal CMake builds. For backend changes, verify at least the touched backend target, for example `cmake --build build-vulkan --target retronomicon-vulkan`.
 
 ## Commit & Pull Request Guidelines
 
@@ -32,8 +32,8 @@ Recent commit history uses short, imperative, lowercase messages such as `update
 
 ## Assets & Configuration
 
-Keep asset paths stable because examples load paths under `asset/` directly. The conversation reference project is `~/Desktop/project-yuzu`; use its `asset/conversation/conversation.json`, `asset/conversation/characters.json`, and `sandbox-opengl/main_conv.cpp` as references. The active workspace example is `examples/conversation-console`, backed by `retronomicon/conversation/...`. The stale graphical conversation files under `retronomicon-conversation/src/lib/conversation/` are reference-only until a new adapter is built against current backend interfaces. Do not commit generated `build/`, `build-*`, or `build-aarch64/` outputs.
+Keep asset paths stable because examples load paths under `asset/` directly. The conversation reference project is `~/Desktop/project-yuzu`; use its `asset/conversation/conversation.json`, `asset/conversation/characters.json`, and `sandbox-opengl/main_conv.cpp` as references. The active workspace example is `examples/conversation-console`, backed by `retronomicon/conversation/...`. See `docs/status.md` for historical graphical conversation sources. Do not commit generated `build/`, `build-*`, or `build-aarch64/` outputs.
 
 ## Current Handoff
 
-Read `docs/status.md` before making broad backend changes. It records the current build matrix, known audio dependency coupling, and the next recommended work.
+Read `docs/status.md` before making broad backend changes. It records the current build matrix, archived source locations, and the next recommended work.

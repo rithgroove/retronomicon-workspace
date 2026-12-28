@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Retronomicon is a C++17 game engine workspace. The goal is portable graphics across operating systems and CPU architectures, including ARM. Read [AGENTS.md](AGENTS.md) for naming, test, and commit conventions, but note that its graphics paths are outdated: backends now live in `drivers/graphics/{sdl,opengl,vulkan,directx}/`. [docs/status.md](docs/status.md) records build results and known constraints.
+Retronomicon is a C++17 game engine workspace. The goal is portable graphics across operating systems and CPU architectures, including ARM. Read [AGENTS.md](AGENTS.md) for naming, test, and commit conventions. [docs/status.md](docs/status.md) records build results and known constraints.
 
 ## Build and test
 
@@ -30,7 +30,7 @@ cmake --build build-native --target engine_tests
 
 The other suites are `retronomicon-graphics-tests` and `retronomicon-conversation-tests`. Builds with `SDL_MIXER` or `OPENAL` add `retronomicon-audio-tests`.
 
-Select backends with `-DRETRONOMICON_GRAPHICS_BACKEND=NONE|SDL|OPENGL|VULKAN|DIRECTX` and `-DRETRONOMICON_AUDIO_BACKEND=NONE|SDL_MIXER|OPENAL|XAUDIO2`. Audio and graphics selections are independent. OpenAL Soft requires a C++20 compiler.
+Select backends with `-DRETRONOMICON_GRAPHICS_BACKEND=NONE|SDL|OPENGL|VULKAN|DIRECTX` and `-DRETRONOMICON_AUDIO_BACKEND=NONE|SDL_MIXER|OPENAL|XAUDIO2`. Audio and graphics selections are independent. SDL_mixer requires CMake 3.16 or newer. OpenAL Soft requires a C++20 compiler.
 
 `graphics-demo` and `graphics-verification` exist only for SDL and OpenGL. They need a display and are excluded from the default build and CTest, so build them by name. After changing drawing code or a driver, run both on each driver ([commands](README.md#compare-graphics-drivers)). `graphics-verification` checks framebuffer pixels.
 
@@ -57,10 +57,9 @@ Keep platform APIs out of everything above the last line. The core and graphics 
 - **Drivers**: SDL and OpenGL are working. Vulkan is a scaffold and DirectX is a placeholder.
 - **Conversation**: `retronomicon/conversation/` headers are the active, backend-neutral API (`ConversationLoader` → `ConversationDocument` → `ConversationState`).
 
-### Code that looks live but is not
+### Legacy code
 
-- `retronomicon/src/lib/`, `retronomicon/src/core/`, and `retronomicon/src/audio/` are not compiled. The live equivalents are in the sibling directories, such as `src/component/` and `src/scene/`.
-- `retronomicon-conversation/src/lib/conversation/` keeps old graphical scene files for reference only.
+- The source history table in [docs/status.md](docs/status.md#retired-sources) identifies the last revisions with the graphical conversation, menu, physics and scripting implementations. Legacy `include/retronomicon/lib/` headers still have consumers in optional modules.
 - `sandbox/` and `retronomicon-card-battle/` are legacy and off by default. The sandbox still uses old SDL headers.
 - Many headers in `retronomicon/include/retronomicon/{asset,math}/` only forward to `retronomicon/core/include/`. Edit the core versions.
 

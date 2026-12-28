@@ -31,8 +31,9 @@ Initialize submodules first:
 git submodule update --init --recursive
 ```
 
-Use fresh build directories after moving the driver submodules. Old CMake
-caches can still point to their previous locations. Build the engine from the
+After updating an existing checkout, run the same submodule command to
+initialize the new audio dependencies. Use fresh build directories because
+old CMake caches can still point to paths inside graphics drivers. Build the engine from the
 workspace root so it can resolve the shared graphics library.
 
 Default build without a window or audio device:
@@ -73,7 +74,7 @@ cmake -S . -B build-openal \
 Both audio backends work with either graphics driver or with graphics set to
 `NONE`. Link the selected audio target separately. The audio module provides
 SDL2 when the graphics driver does not already build it. OpenAL Soft requires
-a C++20 compiler. With audio set to `NONE`, CMake skips both audio libraries.
+a C++20 compiler. SDL_mixer requires CMake 3.16 or newer. With audio set to `NONE`, CMake skips both audio libraries.
 `XAUDIO2` is still a target scaffold.
 
 Supported values are:
@@ -293,9 +294,8 @@ cmake -S . -B build \
 The current `sandbox/` code still uses older SDL-specific headers and needs API
 migration before it can serve as a backend-neutral example.
 
-The stale graphical conversation scene files are retained in
-`retronomicon-conversation/src/lib/conversation/` for reference but are no
-longer part of the build. The active public API is
+See [retired sources](docs/status.md#retired-sources) for the last revisions
+with the graphical conversation scene and input code. The active public API is
 `retronomicon/conversation/...`, with tests in `retronomicon-conversation/tests/`.
 
 ## Conversation Reference

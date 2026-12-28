@@ -155,8 +155,6 @@ The [roadmap](../wiki/Runtime-and-ARM64-roadmap.md) lists the phases after 8.
 | Headless and SDL audio tests with address and undefined-behavior sanitizers | Clean |
 | `graphics-verification` on SDL and OpenGL, including a close request | Passed |
 
-The Vulkan build has not been repeated since these changes.
-
 ## Automated checks and text layout
 
 [GitHub Actions](../.github/workflows/tests.yml) runs the headless suites on every push to
@@ -179,7 +177,7 @@ folder for muOS ([instructions](../README.md#package-the-sdl-demo-for-muos)).
 
 | Check under QEMU | Result |
 | --- | --- |
-| Core engine, graphics and conversation suites | 44/44 passed |
+| Core engine, graphics and conversation suites after cleanup (28 December 2026) | 53/53 passed |
 | `graphics-verification`, SDL software renderer | Passed |
 | Packaged five-second `--device` demo, dummy video | Passed at 1024 × 768 |
 | Runtime requirements | `GLIBC_2.27`, SDL2, and no `libstdc++` |
@@ -196,9 +194,9 @@ follows the muOS 2601 application format and has only run against a mock of it.
 - Phase 5 passed 23 tests on Linux x86-64 and AArch64 QEMU. Both desktop drivers rendered the updated logo.
 - The engine submodule expects the workspace graphics library. When configuring the engine separately, set `RETRONOMICON_GRAPHICS_SOURCE_DIR` if the library is outside its default sibling directory.
 - Graphics backends own windows, rendering, textures, font assets, and raw input.
-- Audio is selected through `retronomicon-audio`, not through graphics aggregate targets.
+- `retronomicon-audio` owns both players, asset implementations and pinned dependencies. SDL_mixer reuses the SDL2 target when graphics provides it.
 - Conversation data is backend-neutral under `retronomicon/conversation/...`.
-- Old graphical conversation files under `retronomicon-conversation/src/lib/conversation/` are reference-only.
+- The conversation library and tests are defined in `retronomicon-conversation/src/CMakeLists.txt`.
 
 ## Known Constraints
 
@@ -211,3 +209,30 @@ follows the muOS 2601 application format and has only run against a mock of it.
 2. Add a concrete XAudio2 implementation in `retronomicon-audio`.
 3. Replace legacy sandbox code with backend-neutral examples.
 4. Add adapter tests for input mapping and audio cue dispatch.
+
+## Retired sources
+
+The cleanup removed 22 engine files and 11 conversation files from the old
+source directories. The live conversation target and test registration moved
+intact to `retronomicon-conversation/src/CMakeLists.txt`. No retired source was
+in the pre-cleanup compile databases. Searches also covered the sandbox,
+card battle and platformer. They still reference legacy headers, which remain
+in place. Their optional builds were outside this check.
+
+These are the last **submodule** revisions containing the implementations.
+The second column lists paths relative to the directory in the first column.
+
+| Revision and directory | Files | Reference behavior |
+| --- | --- | --- |
+| [Engine 0015a92](https://github.com/rithgroove/retronomicon-core/tree/0015a92caf98a19704cdd19bcc95a39be5033d29/src) · `src/` | `core/game/character.cpp`, `lib/core/character.cpp`, `lib/asset/character_database.cpp` | Character metadata and module registration |
+| Engine 0015a92 · `src/lib/asset/` | `asset_manager.cpp`, `font_asset.cpp` | Named SDL asset caches, text measurement and rendering |
+| Engine 0015a92 · `src/lib/core/` | `transform_component.cpp` | Legacy transforms and render positions |
+| Engine 0015a92 · `src/lib/physics/` | `physics_system.cpp` | Walk children and update physics components |
+| Engine 0015a92 · `src/lib/scene/menu/` | `menu_scene.cpp`, `menu_item_component.cpp`, `menu_interaction_system.cpp` | Selection, wraparound, highlights, sounds, scene changes and exit |
+| Engine 0015a92 · `src/lib/scripting/` | `lua_script_engine.cpp`, `python_script_engine.cpp`, `script_component.cpp`, `script_system.cpp` | Interpreter setup, bindings and event dispatch |
+| [Conversation 28cb4f4](https://github.com/rithgroove/retronomicon-conversation/tree/28cb4f46a221175b6f20590c2893e7f62739fe92/src/lib/conversation) · `src/lib/conversation/` | `asset/conversation_character_module_loader.cpp`, `conversation_scene.cpp`, `conversation_system.cpp` | Portrait atlas, backgrounds, scene setup and textbox updates |
+| Conversation 28cb4f4 · `src/lib/conversation/` | `input/conversation_input_component.cpp`, `vn_textbox_component.cpp` | Reveal text progressively, then use confirm to finish a line or advance |
+| Conversation 28cb4f4 · `src/lib/conversation/` | `conversation_loader.cpp`, `data/{action,choice,conversation_node,speaker}.cpp` | Former scene-bound JSON loader and speaker model |
+
+For example, run `git -C retronomicon show 0015a92:src/lib/physics/physics_system.cpp`
+from the workspace to read the old traversal without changing the checkout.
