@@ -52,11 +52,25 @@ All four standalone graphics tests passed. The full workspace passed 20 tests
 on native Linux and under AArch64 QEMU, including a new test that exercises
 compiled math and image loader code through the graphics target.
 
+## Phase 6 driver verification
+
+The [graphics verification commands](../README.md#compare-graphics-drivers) passed
+on Linux x86-64 with SDL and OpenGL. Both drivers rendered the logo demo and
+passed the separate 320 × 224 framebuffer check.
+
+- The red channel peaked at 255 for opaque text and 140 for half-opacity text
+  over a background red value of 25. Maximum channel error was 1 of 255.
+- A magnified crop and its 90° rotation around anchor (0.25, 0.75) passed
+  without sampling the surrounding magenta texels. The combined 50% tint
+  alpha and 50% opacity check also passed.
+- All 25 workspace tests passed natively and under AArch64 QEMU. All six
+  standalone graphics tests passed. Physical ARM64 graphics verification remains open.
+
 ## Important Boundaries
 
 - The core engine owns scene traversal and orchestration. The shared graphics library exposes `Retronomicon::Graphics` and depends on `Retronomicon::Core`.
 - `RenderSystem` queues sprite, label, and nine-slice draws. The engine and demo share this path. Custom renderables implement `submit(RenderingServer&) const`.
-- Phase 5 passed 23 tests on Linux x86-64 and AArch64 QEMU. Both desktop drivers rendered the updated logo. Label opacity, cropping, and rotation still need visual comparison across drivers.
+- Phase 5 passed 23 tests on Linux x86-64 and AArch64 QEMU. Both desktop drivers rendered the updated logo.
 - The engine submodule expects the workspace graphics library. When configuring the engine separately, set `RETRONOMICON_GRAPHICS_SOURCE_DIR` if the library is outside its default sibling directory.
 - Graphics backends own windows, rendering, textures, font assets, and raw input.
 - Audio is selected through `retronomicon-audio`, not through graphics aggregate targets.

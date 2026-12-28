@@ -75,11 +75,11 @@ public:
      * rotation, alpha blending, and color tinting.
      *
      * @param texture Texture to render.
-     * @param target  Target rectangle (screen position + size).
-     * @param source  Source rectangle (portion of texture to draw).
-     * @param rotation Rotation angle in degrees (around target center).
+     * @param target  Position of the normalized anchor in screen pixels, plus size.
+     * @param source  Top-left pixel rectangle, truncated to whole texels. Empty or out-of-bounds crops are skipped.
+     * @param rotation Clockwise degrees about the target anchor.
      * @param alpha    Opacity multiplier (0.0f = invisible, 1.0f = opaque).
-     * @param color    RGBA tint color multiplier.
+     * @param color    Straight RGBA tint. Its alpha multiplies the separate opacity once.
      */
     virtual void renderQuad(std::shared_ptr<Texture> texture,
                             const Rect& target,

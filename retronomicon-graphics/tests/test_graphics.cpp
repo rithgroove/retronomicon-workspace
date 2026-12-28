@@ -3,6 +3,7 @@
 
 #include "retronomicon/asset/font_asset.h"
 #include "retronomicon/asset/image_asset.h"
+#include "retronomicon/graphics/renderer/quad_parameters.h"
 #include "retronomicon/graphics/renderer/rendering_server.h"
 #include "retronomicon/graphics/texture/texture_manager.h"
 #include "retronomicon/math/vector_point_extensions.h"
@@ -65,6 +66,38 @@ TEST_CASE("Graphics links core geometry and image loading without the engine", "
     REQUIRE((offset + point).x == 7);
     REQUIRE((offset - point).y == -8);
     REQUIRE_THROWS_AS(asset::ImageAsset(""), std::runtime_error);
+}
+
+TEST_CASE("Quads resolve the anchor in destination pixels and multiply opacity once", "[graphics]") {
+    const Rect target({156, 152}, {0.25f, 0.75f}, 64, 32);
+    const Color tint(0.25f, 0.5f, 1, 0.5f);
+    const QuadParameters quad(target, Rect(1, 1, 2, 2), 0.5f, tint);
+    REQUIRE(quad.pivot.x == 16);
+    REQUIRE(quad.pivot.y == 24);
+    REQUIRE(quad.tint.r() == 0.25f);
+    REQUIRE(quad.tint.a() == 0.25f);
+    REQUIRE(QuadParameters(target, quad.source, 2, tint).tint.a() == 0.5f);
+    REQUIRE(QuadParameters(target, quad.source, -1, tint).tint.a() == 0);
+}
+
+TEST_CASE("Atlas crops use whole texels and reject invalid source regions", "[graphics]") {
+    const TestTexture texture;
+    const auto resolve = [](Rect crop) {
+        return QuadParameters(Rect(0, 0, 64, 32), crop, 1, Color::White());
+    };
+    const auto full = resolve(Rect(0, 0, 8, 8));
+    REQUIRE(full.fits(texture));
+    REQUIRE_FALSE(full.isCrop(texture));
+    const auto crop = resolve(Rect(4.25f, 5.5f, 4.75f, 3));
+    REQUIRE(crop.fits(texture));
+    REQUIRE(crop.isCrop(texture));
+    REQUIRE(crop.source.getX() == 4);
+    REQUIRE(crop.source.getY() == 5);
+    REQUIRE(crop.source.getWidth() == 4);
+    REQUIRE_FALSE(resolve(Rect(-1, 0, 1, 1)).fits(texture));
+    REQUIRE_FALSE(resolve(Rect(0, 0, 0, 2)).fits(texture));
+    REQUIRE_FALSE(resolve(Rect(6, 0, 3, 1)).fits(texture));
+    REQUIRE_FALSE(resolve(Rect(0, 7, 1, 2)).fits(texture));
 }
 
 TEST_CASE("Draws sort by layer then depth and preserve ties", "[graphics]") {

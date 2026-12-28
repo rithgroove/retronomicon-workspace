@@ -160,6 +160,21 @@ logo above a translucent shadow. Both drivers use the same command queue.
 The demo uses two ECS sprites and the transparent `asset/image/retronomicon_logo_v2.png`.
 The shadow is submitted second and drawn first because it has a lower layer.
 
+To check the rendered pixels, run the verification target in each configured
+build directory. It requires a display and runs separately from headless CTest.
+
+```sh
+cmake --build build-demo-sdl --target graphics-verification
+./build-demo-sdl/bin/graphics-verification build-demo-sdl/frame.ppm
+cmake --build build-demo-gl --target graphics-verification
+./build-demo-gl/bin/graphics-verification build-demo-gl/frame.ppm
+```
+
+Each run exits with a nonzero status if label opacity, cropped texture sampling,
+off-center rotation, or combined tint and opacity falls outside tolerance.
+Omit the PPM path to skip saving the frame. Each driver compares its 50% label
+to its own opaque label because font rasterization differs between drivers.
+
 ### Queue a component draw
 
 Custom `Renderable` components implement `void submit(RenderingServer& server) const`
