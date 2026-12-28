@@ -87,23 +87,55 @@ All 25 workspace tests passed on native Linux and under AArch64 QEMU.
 ## Phase 8 graphics extensions
 
 **8.1 Frame statistics.** `RenderingServer::statistics()` reports the last completed
-frame. The baseline draws 2,000 sprites from two textures at 800 × 450 with vsync
+frame. The measurements draw 2,000 sprites from two textures at 800 × 450 with vsync
 off, using RelWithDebInfo builds on Linux x86-64 (Core Ultra 7 255H, Intel graphics,
-Mesa 26.2.4, X11). Times are the range of three runs, each the median of 300 frames.
+Mesa 26.2.4, X11). Times are the range of at least three runs, each the median of
+300 frames. "Before" is step 8.1 and "after" is step 8.8.
 
-| Driver | Order | Renderer calls | Texture changes | Frame time |
+| Driver | Order | Batches | Before | After |
 | --- | --- | --- | --- | --- |
-| SDL 2.24.2 (OpenGL renderer) | Sorted by layer | 2,000 | 2 | 0.51–0.58 ms |
-| SDL 2.24.2 (OpenGL renderer) | Interleaved | 2,000 | 2,000 | 1.33–1.43 ms |
-| OpenGL | Sorted by layer | 2,000 | 2 | 1.85–2.10 ms |
-| OpenGL | Interleaved | 2,000 | 2,000 | 2.01–2.33 ms |
+| OpenGL | Sorted by layer | 2 | 1.85–2.10 ms | 0.68–0.78 ms |
+| OpenGL | Interleaved | 2,000 | 2.01–2.33 ms | 2.03–2.17 ms |
+| SDL 2.24.2 (OpenGL renderer) | Sorted by layer | 2 | 0.51–0.58 ms | 0.64–0.70 ms |
+| SDL 2.24.2 (OpenGL renderer) | Interleaved | 2,000 | 1.33–1.43 ms | 1.54–1.80 ms |
 
 Frame time is wall time on the CPU, including queueing and presentation. It does not
 isolate GPU time. Reproduce it with the [benchmark commands](../README.md#measure-drawing-cost).
+SDL pays slightly more for the views and clips in the shared queue. It already batches
+copies internally and now matches OpenGL, so its driver still draws one quad at a time.
 
 **8.2 Output size.** Both drivers follow the window's drawable size. `graphics-verification`
 resizes its window from 320 × 224 to 480 × 160 and found zero mismatched pixels on
 each driver. High-DPI output has not been tested on a scaled display.
+
+**8.3 Logical resolution.** `RenderingServer::setLogicalSize()` scales and centers a
+fixed drawing area. The demo uses it in place of `SDL_RenderSetLogicalSize`.
+`graphics-verification` draws past every edge of a wider and a taller output and
+found zero mismatched pixels with the OpenGL driver and with SDL's OpenGL,
+OpenGL ES 2, and software renderers. The bars keep the clear color.
+
+**8.4 Clipping.** `pushClip()` and `popClip()` nest in `RenderingServer`, and
+`ClipComponent` limits an entity and its children.
+
+**8.5 and 8.6 Cameras.** `CameraComponent` follows its entity, zooms, and can use part of
+the drawing area. `ScreenSpaceComponent` marks UI. `graphics-demo --views` shows two
+cameras with fixed UI.
+
+**8.7 and 8.8 Batching.** Consecutive commands with the same texture, sampling mode, and
+clip reach the driver as one batch. OpenGL draws each batch with one call.
+
+| Check | Linux x86-64 | AArch64 under QEMU |
+| --- | --- | --- |
+| Workspace tests | 36/36 passed | All three suites passed |
+| Standalone graphics tests | 14/14 passed | Not run separately |
+| `graphics-verification`, OpenGL driver | Passed | Not run |
+| `graphics-verification`, SDL OpenGL and OpenGL ES 2 renderers | Passed | Not run |
+| `graphics-verification`, SDL software renderer | Passed | Passed |
+| Staged `--device` demo, dummy video | Passed | Passed |
+
+`graphics-verification` now also covers nested clips, two cameras with UI, overlapping
+transparency inside one batch, and panel seams at 12 fractional zoom levels. All had
+zero mismatched pixels. The Vulkan scaffold still compiles.
 
 ## Important Boundaries
 

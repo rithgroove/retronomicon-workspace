@@ -49,8 +49,9 @@ Keep platform APIs out of everything above the last line. The core and graphics 
 
 - **Injection**: `GameEngine` creates no window, renderer, input, or audio device. Application code builds the driver objects and injects them. `examples/graphics-demo/main.cpp` shows the driver setup, and `retronomicon/tests/test_game_engine.cpp` shows the engine with fakes.
 - **Update**: `GameEngine::tick(dt)` handles input, updates, then renders. A `Scene` is itself the root `Entity`, and it updates by running its `System` list.
-- **Render**: `RenderManager` opens the frame, `RenderSystem` walks the entity tree and calls `Renderable::submit(RenderingServer&)`, then `RenderingServer::endFrame()` sorts the queue and calls `IRenderer::renderQuad` for each command. Components never call the renderer directly.
-- **Draw rules**: The sort is by layer, then Z-index, and is stable, so ties keep submission order. Tint alpha is the only opacity and is applied once. Commands hold the texture reference until drawn. Hiding an entity hides its subtree, while hiding a component hides only that component.
+- **Render**: `RenderManager` opens the frame and `RenderSystem::submitScene` walks the entity tree once per `CameraComponent`, then once for `ScreenSpaceComponent` UI, calling `Renderable::submit(RenderingServer&)`. `RenderingServer` applies the camera and clips on submit. Its `endFrame()` sorts the queue and hands each batch to `IRenderer::renderBatch`. Components never call the renderer directly.
+- **Draw rules**: The sort is by view, layer, then Z-index, and is stable, so ties keep submission order. Batching only joins neighbours and must never reorder. Tint alpha is the only opacity and is applied once. Commands hold the texture reference until drawn. Hiding an entity hides its subtree, while hiding a component hides only that component.
+- **Coordinates**: Drivers receive viewports and clips in output pixels from the top left and convert as needed. `IRenderer::getWidth()` is output pixels, while `RenderingServer::getWidth()` is drawing units, which differ once a logical size is set.
 - **Drivers**: SDL and OpenGL are working. Vulkan is a scaffold and DirectX is a placeholder.
 - **Conversation**: `retronomicon/conversation/` headers are the active, backend-neutral API (`ConversationLoader` → `ConversationDocument` → `ConversationState`).
 
@@ -69,7 +70,7 @@ Inspect each affected submodule's branch before committing, since some check out
 
 ## Current work: graphics refactor
 
-The [graphics plan](wiki/Retronomicon-Graphic-refactor-plan.md) tracks phases. At workspace commit `30f803c`, phases 0–6 are complete, **Phase 7 needs one physical ArkOS run**, and Phase 8 steps 8.1 and 8.2 were finished afterwards.
+The [graphics plan](wiki/Retronomicon-Graphic-refactor-plan.md) tracks phases. At workspace commit `30f803c`, phases 0–6 were complete. Phase 8 has been finished since, so only **Phase 7 needs work: one physical ArkOS run**.
 
 **Phase 7.** No handheld or matching SDK was available during the last session. The Ubuntu AArch64 build references `GLIBC_2.43` and `GLIBCXX_3.4.32`, and its successful QEMU run establishes software rendering only. Temporary SDK files under `/tmp/retro-arm-sdk` target Ubuntu.
 
@@ -78,4 +79,4 @@ The [graphics plan](wiki/Retronomicon-Graphic-refactor-plan.md) tracks phases. A
 3. Watch the five-second fullscreen demo. Confirm that the 800 × 450 scene preserves its aspect ratio, the logo stays centered, and the shadow appears behind it. A successful exit alone cannot confirm the image.
 4. Record the model, firmware, OS, CPU, SDL version, video driver, renderer, resolution, and visual result in the status document and wiki. Keep Phase 7 partial until hardware verification passes.
 
-**Phase 8** is split into steps 8.1–8.8 in the plan's [phase 8 breakdown](wiki/Retronomicon-Graphic-refactor-plan.md#phase-8-breakdown). Take one step at a time and update its status there. Steps 8.1 (frame statistics) and 8.2 (output resizing) are done; 8.3 or 8.5 is next. Weigh batching (8.7–8.8) against the 8.1 baseline in the status document. Preserve the draw rules above.
+**Phase 8** (statistics, resizing, logical resolution, clipping, cameras, batching) is complete on SDL and OpenGL. The plan's [phase 8 breakdown](wiki/Retronomicon-Graphic-refactor-plan.md#phase-8-breakdown) explains how the parts fit together. High-DPI output is untested.

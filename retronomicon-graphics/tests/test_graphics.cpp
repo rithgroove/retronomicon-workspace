@@ -1,4 +1,7 @@
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <iterator>
+#include <optional>
 #include <stdexcept>
 
 #include "retronomicon/asset/font_asset.h"
@@ -43,8 +46,13 @@ public:
     void shutdown() override {}
     void clear() override { events.push_back("clear"); }
     void show() override { events.push_back("show"); }
-    int getWidth() const override { return 800; }
-    int getHeight() const override { return 450; }
+    int getWidth() const override { return outputWidth; }
+    int getHeight() const override { return outputHeight; }
+    void setViewport(const Viewport& area, const Vec2& size) override {
+        events.push_back("viewport");
+        viewport = area;
+        units = size;
+    }
     void render(TexturePtr, const Vec2&, const Vec2&, float, float) override {
         FAIL("Expected a textured quad");
     }
@@ -55,6 +63,9 @@ public:
         REQUIRE(tint.a() == 1.0f);
     }
     std::vector<std::string> events;
+    int outputWidth = 800, outputHeight = 450;
+    Viewport viewport;
+    Vec2 units;
 };
 
 TEST_CASE("Graphics links core geometry and image loading without the engine", "[graphics][core]") {
@@ -162,18 +173,238 @@ TEST_CASE("Frame statistics count work after sorting", "[graphics][statistics]")
 
     drawFrame(false);
     REQUIRE(server.statistics().submittedCommands == 6);
-    REQUIRE(server.statistics().rendererCalls == 6);
+    REQUIRE(server.statistics().batches == 6);
     REQUIRE(server.statistics().textureChanges == 6);
     drawFrame(true);
-    REQUIRE(server.statistics().rendererCalls == 6);
+    REQUIRE(server.statistics().batches == 2);
     REQUIRE(server.statistics().textureChanges == 2);
 
     server.beginFrame();
     REQUIRE(server.statistics().submittedCommands == 6);
     server.endFrame();
     REQUIRE(server.statistics().submittedCommands == 0);
-    REQUIRE(server.statistics().rendererCalls == 0);
+    REQUIRE(server.statistics().batches == 0);
     REQUIRE(server.statistics().textureChanges == 0);
+}
+
+TEST_CASE("Letterboxing centers the logical aspect ratio", "[graphics][viewport]") {
+    const auto check = [](Viewport actual, int x, int y, int width, int height) {
+        REQUIRE(actual.x == x);
+        REQUIRE(actual.y == y);
+        REQUIRE(actual.width == width);
+        REQUIRE(actual.height == height);
+    };
+    check(letterbox(800, 450, 800, 450), 0, 0, 800, 450);
+    check(letterbox(1600, 900, 800, 450), 0, 0, 1600, 900);
+    check(letterbox(1000, 450, 800, 450), 100, 0, 800, 450);  // wider output
+    check(letterbox(1024, 768, 800, 450), 0, 96, 1024, 576);  // taller output
+    check(letterbox(480, 320, 800, 450), 0, 25, 480, 270);    // smaller output
+    check(letterbox(100, 100, 3, 2), 0, 16, 100, 67);         // odd bar pixel at the end
+    check(letterbox(1, 1000, 1000, 1), 0, 499, 1, 1);
+    check(letterbox(0, 450, 800, 450), 0, 0, 0, 0);
+    check(letterbox(800, 450, 0, 450), 0, 0, 0, 0);
+}
+
+TEST_CASE("A logical size maps drawing units into the output", "[graphics][viewport]") {
+    RecordingRenderer renderer;
+    RenderingServer server(renderer);
+    server.beginFrame();
+    REQUIRE(renderer.events == std::vector<std::string>{"clear"});
+    REQUIRE(server.getWidth() == 800);
+    REQUIRE(server.outputToDrawing({30, 40}).x == 30);
+
+    server.setLogicalSize(320, 240);
+    renderer.outputWidth = 1000;
+    renderer.outputHeight = 480;
+    renderer.events.clear();
+    server.beginFrame();
+    REQUIRE(renderer.events == std::vector<std::string>{"clear", "viewport"});
+    REQUIRE(renderer.viewport.x == 180);
+    REQUIRE(renderer.viewport.width == 640);
+    REQUIRE(renderer.units.x == 320);
+    REQUIRE(renderer.units.y == 240);
+    REQUIRE(server.getWidth() == 320);
+    REQUIRE(server.getHeight() == 240);
+    REQUIRE(server.outputToDrawing({180, 0}).x == 0);
+    REQUIRE(server.outputToDrawing({500, 240}).x == 160);
+    REQUIRE(server.outputToDrawing({500, 240}).y == 120);
+    REQUIRE(server.outputToDrawing({0, 0}).x < 0);
+
+    // The next frame follows a resized output.
+    renderer.outputWidth = 320;
+    server.beginFrame();
+    REQUIRE(renderer.viewport.x == 0);
+    REQUIRE(renderer.viewport.y == 120);
+
+    server.setLogicalSize(0, 240);
+    renderer.events.clear();
+    server.beginFrame();
+    REQUIRE(renderer.events == std::vector<std::string>{"clear"});
+    REQUIRE(server.getHeight() == 480);
+}
+
+// Keeps what reaches the driver, with the clip active for each quad.
+class ClipRecorder : public RecordingRenderer {
+public:
+    struct Draw {
+        Rect destination;
+        std::optional<Viewport> clip;
+        float rotation;
+    };
+    std::vector<Draw> draws;
+    std::optional<Viewport> clip;
+    void clear() override { draws.clear(); }
+    void setClip(const std::optional<Viewport>& area) override { clip = area; }
+    void renderQuad(TexturePtr, const Rect& target, const Rect&, float rotation, float, const Color&) override {
+        draws.push_back({target, clip, rotation});
+    }
+};
+
+DrawCommand quadAt(const TexturePtr& texture, const Rect& destination) {
+    DrawCommand command;
+    command.texture = texture;
+    command.source = Rect(0, 0, 8, 8);
+    command.destination = destination;
+    return command;
+}
+
+void checkArea(const std::optional<Viewport>& area, int x, int y, int width, int height) {
+    REQUIRE(area);
+    REQUIRE(area->x == x);
+    REQUIRE(area->y == y);
+    REQUIRE(area->width == width);
+    REQUIRE(area->height == height);
+}
+
+TEST_CASE("Clips intersect, scale to output pixels, and end with their scope", "[graphics][clip]") {
+    ClipRecorder renderer;
+    RenderingServer server(renderer);
+    server.setLogicalSize(400, 200); // 800 x 400 at (0, 25), so two pixels per unit
+    const TexturePtr texture = std::make_shared<TestTexture>();
+    const auto draw = quadAt(texture, Rect(0, 0, 8, 8));
+    server.beginFrame();
+    server.submit(draw);
+    server.pushClip(Rect({50, 50}, {0.5f, 0.5f}, 40, 20)); // (30,40) to (70,60)
+    server.submit(draw);
+    server.pushClip(Rect(60, 0, 500, 500));
+    server.submit(draw);
+    auto own = draw;
+    own.clip = Rect(0, 0, 65, 50);
+    server.submit(own);
+    server.pushClip(Rect(0, 0, 10, 10)); // no overlap
+    server.submit(draw);
+    server.popClip();
+    server.popClip();
+    server.popClip();
+    server.submit(draw);
+    server.endFrame();
+
+    REQUIRE(renderer.draws.size() == 5);
+    REQUIRE_FALSE(renderer.draws[0].clip);
+    checkArea(renderer.draws[1].clip, 60, 105, 80, 40);
+    checkArea(renderer.draws[2].clip, 120, 105, 20, 40);
+    checkArea(renderer.draws[3].clip, 120, 105, 10, 20);
+    REQUIRE_FALSE(renderer.draws[4].clip);
+    REQUIRE_FALSE(renderer.clip);
+    REQUIRE(server.statistics().submittedCommands == 5);
+}
+
+TEST_CASE("Unbalanced clips are reported", "[graphics][clip]") {
+    ClipRecorder renderer;
+    RenderingServer server(renderer);
+    server.beginFrame();
+    REQUIRE_THROWS_AS(server.popClip(), std::logic_error);
+    server.pushClip(Rect(0, 0, 8, 8));
+    REQUIRE_THROWS_AS(server.beginView({}), std::logic_error);
+    REQUIRE_THROWS_AS(server.endFrame(), std::logic_error);
+    server.beginFrame(); // A new frame recovers.
+    server.endFrame();
+}
+
+TEST_CASE("Cameras pan and zoom around their origin", "[graphics][camera]") {
+    const Vec2 size(200, 100);
+    const Camera identity;
+    const Rect rect({12, 34}, {0.25f, 0.75f}, 5, 6);
+    const auto same = identity.toView(rect, size);
+    REQUIRE(same.getX() == 12);
+    REQUIRE(same.getY() == 34);
+    REQUIRE(same.getWidth() == 5);
+    REQUIRE(same.getHeight() == 6);
+
+    const Camera camera{{10, 20}, 2, {0.5f, 0.5f}};
+    REQUIRE(camera.toView(Vec2(10, 20), size).x == 100);
+    REQUIRE(camera.toView(Vec2(10, 20), size).y == 50);
+    const auto moved = camera.toView(rect, size);
+    REQUIRE(moved.getX() == 104);
+    REQUIRE(moved.getY() == 78);
+    REQUIRE(moved.getWidth() == 10);
+    REQUIRE(moved.getHeight() == 12);
+    REQUIRE(moved.getAnchor().getX() == 0.25f);
+    const auto world = camera.toWorld(camera.toView(Vec2(-3, 7), size), size);
+    REQUIRE(world.x == Catch::Approx(-3));
+    REQUIRE(world.y == Catch::Approx(7));
+}
+
+TEST_CASE("Views place cameras and draw in order", "[graphics][camera]") {
+    ClipRecorder renderer;
+    RenderingServer server(renderer);
+    const TexturePtr texture = std::make_shared<TestTexture>();
+    auto draw = quadAt(texture, Rect({10, 20}, {0.5f, 0.5f}, 8, 4));
+    draw.rotation = 30;
+    server.beginFrame();
+    draw.layer = 5;
+    server.submit(draw);
+    server.beginView({{10, 20}, 2, {0.5f, 0.5f}}, Rect(400, 0, 400, 450));
+    draw.layer = -5; // Still above the first view.
+    server.submit(draw);
+    server.pushClip(Rect(-1000, 20, 5000, 10)); // zoomed, then limited to the view
+    server.submit(draw);
+    server.popClip();
+    REQUIRE_THROWS_AS(server.beginView({{}, 0}), std::invalid_argument);
+    server.endFrame();
+
+    REQUIRE(renderer.draws.size() == 3);
+    REQUIRE(renderer.draws[0].destination.getX() == 10);
+    REQUIRE_FALSE(renderer.draws[0].clip);
+    REQUIRE(renderer.draws[1].destination.getX() == 600);
+    REQUIRE(renderer.draws[1].destination.getY() == 225);
+    REQUIRE(renderer.draws[1].destination.getWidth() == 16);
+    REQUIRE(renderer.draws[1].rotation == 30);
+    checkArea(renderer.draws[1].clip, 400, 0, 400, 450);
+    checkArea(renderer.draws[2].clip, 400, 225, 400, 20);
+}
+
+TEST_CASE("Batches break at state changes and keep the sorted order", "[graphics][batch]") {
+    const TexturePtr a = std::make_shared<TestTexture>(), b = std::make_shared<TestTexture>();
+    RenderQueue queue;
+    const auto add = [&](const TexturePtr& texture, bool crop, std::optional<Rect> clip, int layer) {
+        auto command = quadAt(texture, Rect(float(queue.commands().size()), 0, 8, 8));
+        if (crop) command.source = Rect(0, 0, 4, 4);
+        command.clip = clip;
+        command.layer = layer;
+        queue.submit(command);
+    };
+    REQUIRE(queue.batches().empty());
+    add(a, false, {}, 0);
+    add(a, false, {}, 1); // A layer change alone does not break a batch.
+    add(b, false, {}, 1);
+    add(a, false, {}, 1); // The same texture again must stay above b.
+    add(a, true, {}, 1);
+    add(a, true, Rect(0, 0, 9, 9), 1);
+    add(a, true, Rect(0, 0, 9, 9), 1);
+    add(a, true, Rect(0, 0, 9, 8), 1);
+    queue.sort();
+    const auto batches = queue.batches();
+    const std::size_t counts[] = {2, 1, 1, 1, 2, 1};
+    REQUIRE(batches.size() == std::size(counts));
+    std::size_t next = 0;
+    for (std::size_t i = 0; i < batches.size(); ++i) {
+        REQUIRE(batches[i].first == next);
+        REQUIRE(batches[i].count == counts[i]);
+        for (std::size_t j = 0; j < batches[i].count; ++j, ++next)
+            REQUIRE(queue.commands()[next].destination.getX() == next);
+    }
+    REQUIRE(next == queue.commands().size());
 }
 
 TEST_CASE("Texture cache reuses a font atlas until cleared", "[graphics]") {

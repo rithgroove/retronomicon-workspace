@@ -1,3 +1,5 @@
+#include "retronomicon/component/camera_component.h"
+#include "retronomicon/component/screen_space_component.h"
 #include "retronomicon/component/sprite_component.h"
 #include "retronomicon/system/render_system.h"
 #include "retronomicon/graphics/renderer/rendering_server.h"
@@ -32,39 +34,49 @@ std::shared_ptr<asset::ImageAsset> loadImage(const std::string& name) {
     return image;
 }
 
-struct LogoScene {
-    std::shared_ptr<entity::Entity> root = std::make_shared<entity::Entity>("logo");
-    std::shared_ptr<component::TransformComponent> logoTransform, shadowTransform;
-    std::shared_ptr<asset::ImageAsset> image = loadImage("retronomicon_logo_v2.png");
+std::shared_ptr<entity::Entity> makeScene(graphics::ITextureFactory& factory) {
+    auto root = std::make_shared<entity::Entity>("logo");
+    auto image = loadImage("retronomicon_logo_v2.png");
+    auto shadow = std::make_shared<entity::Entity>("shadow");
+    root->addChildEntity(shadow);
+    const float scale = (width * 0.84f) / image->getWidth();
+    root->addComponent<component::TransformComponent>(width / 2, height / 2, 0, scale, scale);
+    shadow->addComponent<component::TransformComponent>(5, 7, 0, scale, scale);
 
-    explicit LogoScene(graphics::ITextureFactory& factory) {
-        auto shadow = std::make_shared<entity::Entity>("shadow");
-        root->addChildEntity(shadow);
-        logoTransform = root->addComponent<component::TransformComponent>();
-        shadowTransform = shadow->addComponent<component::TransformComponent>(5, 7);
+    auto textures = std::make_shared<graphics::TextureManager>(factory);
+    if (!textures->createTexture(image)) throw std::runtime_error("Could not create logo texture");
 
-        auto textures = std::make_shared<graphics::TextureManager>(factory);
-        if (!textures->createTexture(image)) throw std::runtime_error("Could not create logo texture");
+    auto logo = root->addComponent<component::SpriteComponent>(image);
+    logo->generateTexture(textures);
+    // The child is submitted last but its lower layer puts it behind the logo.
+    auto shade = shadow->addComponent<component::SpriteComponent>(image);
+    shade->generateTexture(textures);
+    shade->setLayer(-1);
+    shade->setTint(graphics::Color(0, 0, 0, 0.5f));
+    root->start();
+    return root;
+}
 
-        auto logo = root->addComponent<component::SpriteComponent>(image);
-        logo->generateTexture(textures);
-        // The child is submitted last but its lower layer puts it behind the logo.
-        auto shade = shadow->addComponent<component::SpriteComponent>(image);
-        shade->generateTexture(textures);
-        shade->setLayer(-1);
-        shade->setTint(graphics::Color(0, 0, 0, 0.5f));
-        root->start();
+// Show the logo twice, with a UI sprite across the boundary that ignores both cameras.
+void addViews(entity::Entity& root, graphics::ITextureFactory& factory) {
+    for (int i = 0; i < 2; ++i) {
+        auto entity = std::make_shared<entity::Entity>("camera");
+        root.addChildEntity(entity);
+        // Positions are relative to the logo. The second view looks at its left end.
+        entity->addComponent<component::TransformComponent>(i * -200, 0);
+        auto camera = entity->addComponent<component::CameraComponent>();
+        camera->setViewport(i * 0.5f, 0, 0.5f, 1);
+        camera->setZoom(i == 0 ? 0.5f : 1.5f);
     }
-
-    // Center the logo in the current drawing area without distorting it.
-    void layout(float outputWidth, float outputHeight) {
-        const float scale = 0.84f * std::min(outputWidth / image->getWidth(),
-                                             outputHeight / image->getHeight());
-        logoTransform->setPosition(outputWidth / 2, outputHeight / 2);
-        logoTransform->setScale(scale, scale);
-        shadowTransform->setScale(scale, scale);
-    }
-};
+    auto ui = std::make_shared<entity::Entity>("ui");
+    root.addChildEntity(ui);
+    // Undo the logo's position to place the UI from the top left.
+    ui->addComponent<component::TransformComponent>(0, 40 - height / 2);
+    ui->addComponent<component::ScreenSpaceComponent>();
+    ui->addComponent<component::SpriteComponent>(loadImage("space.png"))->generateTexture(
+        std::make_shared<graphics::TextureManager>(factory));
+    root.start();
+}
 
 // A repeatable load with two textures submitted alternately. Separate layers
 // sort them into two runs. A shared layer changes texture on every sprite.
@@ -92,13 +104,13 @@ void runBenchmark(graphics::renderer::IRenderer& renderer, const entity::Entity&
     for (int i = 0; i < warmup + frames; ++i) {
         const auto start = Clock::now();
         server.beginFrame();
-        system::RenderSystem::submit(root, server);
+        system::RenderSystem::submitScene(root, server);
         server.endFrame();
         if (i >= warmup) times.push_back(std::chrono::duration<double, std::milli>(Clock::now() - start).count());
     }
     std::nth_element(times.begin(), times.begin() + frames / 2, times.end());
     const auto& stats = server.statistics();
-    std::cout << "commands=" << stats.submittedCommands << " renderer_calls=" << stats.rendererCalls
+    std::cout << "commands=" << stats.submittedCommands << " batches=" << stats.batches
               << " texture_changes=" << stats.textureChanges
               << " median_frame_ms=" << times[frames / 2] << " frames=" << frames << std::endl;
 }
@@ -106,6 +118,7 @@ void runBenchmark(graphics::renderer::IRenderer& renderer, const entity::Entity&
 
 int main(int argc, char** argv) try {
     const bool once = argc > 1 && std::string_view(argv[1]) == "--once";
+    const bool views = argc > 1 && std::string_view(argv[1]) == "--views";
     const bool benchmark = argc > 1 && std::string_view(argv[1]) == "--sprites";
     const int spriteCount = benchmark && argc > 2 ? std::stoi(argv[2]) : 2000;
     const bool interleaved = argc > 3 && std::string_view(argv[3]) == "--interleaved";
@@ -118,8 +131,7 @@ int main(int argc, char** argv) try {
     sdl::graphics::SDLWindow window("Retronomicon | SDL", width, height);
     auto* output = window.getSDLRenderer();
     if (device) {
-        if (SDL_SetWindowFullscreen(window.getSDLWindow(), SDL_WINDOW_FULLSCREEN_DESKTOP) != 0 ||
-            SDL_RenderSetLogicalSize(output, width, height) != 0) {
+        if (SDL_SetWindowFullscreen(window.getSDLWindow(), SDL_WINDOW_FULLSCREEN_DESKTOP) != 0) {
             throw std::runtime_error(SDL_GetError());
         }
     }
@@ -149,8 +161,10 @@ int main(int argc, char** argv) try {
         runBenchmark(renderer, *makeSprites(factory, spriteCount, interleaved));
         return 0;
     }
-    LogoScene scene(factory);
+    auto root = makeScene(factory);
+    if (views) addViews(*root, factory);
     graphics::renderer::RenderingServer server(renderer);
+    server.setLogicalSize(width, height);
 
 #ifdef DEMO_SDL
     const auto start = SDL_GetTicks();
@@ -163,8 +177,7 @@ int main(int argc, char** argv) try {
         }
 #endif
         server.beginFrame();
-        scene.layout(renderer.getWidth(), renderer.getHeight());
-        system::RenderSystem::submit(*scene.root, server);
+        system::RenderSystem::submitScene(*root, server);
         server.endFrame();
 #ifdef DEMO_SDL
         if (device && SDL_GetTicks() - start >= 5000) {

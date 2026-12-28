@@ -1,4 +1,7 @@
 // Compare each driver's back buffer with the same expected pixel values.
+#include "retronomicon/component/camera_component.h"
+#include "retronomicon/component/clip_component.h"
+#include "retronomicon/component/screen_space_component.h"
 #include "retronomicon/component/text_label_component.h"
 #include "retronomicon/system/render_system.h"
 
@@ -60,8 +63,10 @@ public:
     void show() override {
         // Read before presentation. The back buffer is undefined after swapping.
         const int width = getWidth(), height = getHeight();
-        frame.resize(width * height);
+        frame.assign(width * height, Pixel{}); // Unread pixels must not look valid.
 #ifdef DEMO_SDL
+        // SDL only reads inside the viewport, so include the bars.
+        setViewport({0, 0, width, height}, math::Vec2(width, height));
         SDL_Rect area{0, 0, width, height};
         if (SDL_RenderReadPixels(getRawRenderer(), &area, SDL_PIXELFORMAT_RGBA32,
                                  frame.data(), width * sizeof(Pixel)) != 0) {
@@ -138,10 +143,9 @@ bool verify(const std::vector<Pixel>& frame) {
               << ", combined alpha=" << alphaErrors << '\n';
     return peak >= 254 && labelError <= 2 && !cropErrors && !rotationErrors && !alphaErrors;
 }
-// Resize the live window, wait for the driver to notice, then check that
-// geometry still maps one unit to one pixel up to every edge.
+// Resize the live window and wait for the driver to notice.
 template <typename Resize>
-bool verifyResize(CaptureRenderer& renderer, const graphics::TexturePtr& texture, Resize resize) {
+bool resizeOutput(CaptureRenderer& renderer, Resize resize) {
     const int oldWidth = renderer.getWidth(), oldHeight = renderer.getHeight();
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
     resize();
@@ -160,9 +164,32 @@ bool verifyResize(CaptureRenderer& renderer, const graphics::TexturePtr& texture
         std::cout << "Resize: the output size did not change\n";
         return false;
     }
+    return true;
+}
 
+template <typename Expected>
+int countErrors(const CaptureRenderer& renderer, Expected expectedAt, int tolerance = 1) {
+    const int w = renderer.getWidth(), h = renderer.getHeight();
+    int errors = 0;
+    for (int y = 0; y < h; ++y) {
+        for (int x = 0; x < w; ++x) {
+            const Pixel expected = expectedAt(x, y);
+            for (int c = 0; c < 3; ++c) {
+                if (std::abs(renderer.frame[y * w + x][c] - expected[c]) > tolerance) {
+                    ++errors;
+                    break;
+                }
+            }
+        }
+    }
+    return errors;
+}
+
+// One unit must map to one pixel up to every edge.
+bool verifyCorners(CaptureRenderer& renderer, graphics::renderer::RenderingServer& server,
+                   const graphics::TexturePtr& texture) {
     constexpr int size = 16;
-    graphics::renderer::RenderingServer server(renderer);
+    const int w = renderer.getWidth(), h = renderer.getHeight();
     server.beginFrame();
     for (int x : {0, w - size})
         for (int y : {0, h - size})
@@ -173,22 +200,177 @@ bool verifyResize(CaptureRenderer& renderer, const graphics::TexturePtr& texture
         return false;
     }
 
-    int errors = 0;
-    for (int y = 0; y < h; ++y) {
-        for (int x = 0; x < w; ++x) {
-            const bool corner = (x < size || x >= w - size) && (y < size || y >= h - size);
-            const Pixel& expected = corner ? red : background;
-            for (int c = 0; c < 3; ++c) {
-                if (std::abs(renderer.frame[y * w + x][c] - expected[c]) > 1) {
-                    ++errors;
-                    break;
-                }
-            }
-        }
-    }
-    std::cout << "Resize " << oldWidth << 'x' << oldHeight << " to " << w << 'x' << h
-              << ": mismatched pixels=" << errors << '\n';
+    const int errors = countErrors(renderer, [&](int x, int y) -> const Pixel& {
+        const bool corner = (x < size || x >= w - size) && (y < size || y >= h - size);
+        return corner ? red : background;
+    });
+    std::cout << "Output " << w << 'x' << h << ": mismatched pixels=" << errors << '\n';
     return errors == 0;
+}
+
+// Fill past every edge of a logical area. The bars must keep the clear color.
+bool verifyViewport(CaptureRenderer& renderer, graphics::renderer::RenderingServer& server,
+                    const graphics::TexturePtr& texture, int logicalWidth, int logicalHeight,
+                    graphics::renderer::Viewport area, int scale) {
+    server.setLogicalSize(logicalWidth, logicalHeight);
+    server.beginFrame();
+    server.submit({texture, Rect(1, 2, 1, 1), Rect(-200, -200, logicalWidth + 400, logicalHeight + 400)});
+    server.submit({texture, Rect(1, 1, 1, 1), Rect(0, 0, 10, 10)});
+    server.submit({texture, Rect(2, 1, 1, 1), Rect(logicalWidth - 10, logicalHeight - 10, 10, 10)});
+    // Covers (18,16) to (26,32) after turning clockwise around its anchor.
+    server.submit({texture, Rect(2, 2, 1, 1), Rect({20, 20}, {0.25f, 0.75f}, 16, 8), Color::White(), 90});
+    server.endFrame();
+    server.setLogicalSize(0, 0);
+
+    const int errors = countErrors(renderer, [&](int x, int y) -> const Pixel& {
+        x -= area.x;
+        y -= area.y;
+        if (x < 0 || y < 0 || x >= area.width || y >= area.height) return background;
+        x /= scale;
+        y /= scale;
+        if (x < 10 && y < 10) return red;
+        if (x >= logicalWidth - 10 && y >= logicalHeight - 10) return green;
+        if (x >= 18 && x < 26 && y >= 16 && y < 32) return yellow;
+        return blue;
+    });
+    std::cout << "Logical " << logicalWidth << 'x' << logicalHeight << " at " << area.x << ',' << area.y
+              << ' ' << area.width << 'x' << area.height << ": mismatched pixels=" << errors << '\n';
+    return errors == 0;
+}
+
+bool report(const char* name, int errors) {
+    std::cout << name << ": mismatched pixels=" << errors << '\n';
+    return errors == 0;
+}
+
+// The scene is 80 x 40 units at four pixels per unit, with bars on the sides.
+bool verifyClip(CaptureRenderer& renderer, graphics::renderer::RenderingServer& server,
+                const graphics::TexturePtr& texture) {
+    server.setLogicalSize(80, 40);
+    server.beginFrame();
+    const Rect everything(-200, -200, 600, 600);
+    server.pushClip(Rect(10, 10, 30, 20));
+    server.submit({texture, Rect(1, 2, 1, 1), everything});
+    server.pushClip(Rect(25, 15, 100, 100));
+    // Clips stay unrotated around a rotated quad.
+    server.submit({texture, Rect(1, 1, 1, 1), Rect({30, 20}, {0.5f, 0.5f}, 400, 400), Color::White(), 45});
+    server.popClip();
+    server.popClip();
+    server.submit({texture, Rect(2, 1, 1, 1), Rect(60, 30, 10, 10)});
+    server.endFrame();
+    server.setLogicalSize(0, 0);
+    return report("Nested clips", countErrors(renderer, [](int px, int py) {
+        const float x = (px - 80) / 4.0f, y = py / 4.0f;
+        if (x >= 25 && x < 40 && y >= 15 && y < 30) return red;
+        if (x >= 10 && x < 40 && y >= 10 && y < 30) return blue;
+        if (x >= 60 && x < 70 && y >= 30) return green;
+        return background;
+    }));
+}
+
+// A solid rectangle at the entity's position.
+class Block : public component::Component, public component::Renderable {
+public:
+    Block(graphics::TexturePtr texture, Rect source, float width, float height)
+        : m_texture(std::move(texture)), m_source(source), m_width(width), m_height(height) {}
+    void submit(graphics::renderer::RenderingServer& server) const override {
+        const auto position = getOwner()->getComponent<component::TransformComponent>()->getRenderPosition();
+        submitQuad(server, m_texture, m_source, Rect(position.x, position.y, m_width, m_height), 0);
+    }
+
+private:
+    graphics::TexturePtr m_texture;
+    Rect m_source;
+    float m_width, m_height;
+};
+
+bool verifyViews(CaptureRenderer& renderer, graphics::renderer::RenderingServer& server,
+                 const graphics::TexturePtr& texture) {
+    auto root = std::make_shared<entity::Entity>("views");
+    const auto add = [&](float x, float y) {
+        auto entity = std::make_shared<entity::Entity>();
+        root->addChildEntity(entity);
+        entity->addComponent<component::TransformComponent>(x, y);
+        return entity;
+    };
+    add(-30, -30)->addComponent<Block>(texture, Rect(1, 2, 1, 1), 1000.0f, 60.0f);
+    add(0, 0)->addComponent<Block>(texture, Rect(1, 1, 1, 1), 20.0f, 20.0f);
+    auto ui = add(0, 0);
+    ui->addComponent<Block>(texture, Rect(2, 1, 1, 1), 10.0f, 10.0f);
+    ui->addComponent<component::ScreenSpaceComponent>();
+    for (int i = 0; i < 2; ++i) {
+        auto camera = add(0, 0)->addComponent<component::CameraComponent>();
+        camera->setViewport(i * 0.5f, 0, 0.5f, 1);
+        camera->setZoom(i + 1);
+    }
+    root->start();
+    server.beginFrame();
+    system::RenderSystem::submitScene(*root, server);
+    server.endFrame();
+    return report("Two cameras and UI", countErrors(renderer, [](int x, int y) {
+        if (x < 10 && y < 10) return green;
+        const int zoom = x < 240 ? 1 : 2;
+        const float worldX = float(x - (x < 240 ? 120 : 360)) / zoom;
+        const float worldY = float(y - 80) / zoom;
+        if (worldX >= 0 && worldX < 20 && worldY >= 0 && worldY < 20) return red;
+        if (worldX >= -30 && worldY >= -30 && worldY < 30) return blue;
+        return background;
+    }));
+}
+
+// Three translucent quads share a texture, so they form one batch. Their
+// order must still decide the blended color.
+bool verifyTransparency(CaptureRenderer& renderer, graphics::renderer::RenderingServer& server,
+                        const graphics::TexturePtr& texture) {
+    const Rect areas[] = {Rect(20, 20, 200, 80), Rect(100, 40, 200, 80), Rect(180, 10, 40, 140)};
+    const Rect sources[] = {Rect(1, 1, 1, 1), Rect(2, 1, 1, 1), Rect(1, 2, 1, 1)};
+    const Pixel colors[] = {red, green, blue};
+    server.beginFrame();
+    for (int i = 0; i < 3; ++i)
+        server.submit({texture, sources[i], areas[i], Color::White().withAlpha(0.5f)});
+    server.endFrame();
+    const bool oneBatch = server.statistics().batches == 1;
+    if (!oneBatch) std::cout << "Overlapping transparency: expected one batch\n";
+    return report("Overlapping transparency", countErrors(renderer, [&](int x, int y) {
+        Pixel result = background;
+        for (int i = 0; i < 3; ++i) {
+            const auto& area = areas[i];
+            if (x < area.getX() || x >= area.getX() + area.getWidth() ||
+                y < area.getY() || y >= area.getY() + area.getHeight()) continue;
+            for (int c = 0; c < 3; ++c) result[c] = (result[c] + colors[i][c] + 1) / 2;
+        }
+        return result;
+    }, 2)) && oneBatch;
+}
+
+// Nine touching slices must not show the background between them when a
+// camera places their edges between pixels.
+bool verifySeams(CaptureRenderer& renderer, graphics::renderer::RenderingServer& server,
+                 const graphics::TexturePtr& texture) {
+    int gaps = 0;
+    for (int step = 0; step < 12; ++step) {
+        const float zoom = 1.07f + step * 0.13f, start = 3.3f + step * 0.21f;
+        const float lengths[] = {7, 23, 5};
+        server.beginFrame();
+        server.beginView({{0, 0}, zoom});
+        float y = start;
+        for (float height : lengths) {
+            float x = start;
+            for (float width : lengths) {
+                server.submit({texture, Rect(1, 1, 1, 1), Rect(x, y, width, height)});
+                x += width;
+            }
+            y += height;
+        }
+        server.endFrame();
+        const int first = int(std::ceil(start * zoom)) + 1;
+        const int last = int(std::floor((start + 35) * zoom)) - 1;
+        gaps += countErrors(renderer, [&](int px, int py) {
+            const bool inside = px >= first && px < last && py >= first && py < last;
+            return inside ? red : renderer.frame[py * renderer.getWidth() + px];
+        });
+    }
+    return report("Panel seams at fractional zoom", gaps);
 }
 } // namespace
 
@@ -234,14 +416,28 @@ int main(int argc, char** argv) try {
     }
     const bool drawingPassed = verify(renderer.frame);
     // Grow one axis and shrink the other so a stale projection cannot pass.
-    const bool resizePassed = verifyResize(renderer, texture, [&] {
+    const bool resized = resizeOutput(renderer, [&] {
 #ifdef DEMO_SDL
         SDL_SetWindowSize(window.getSDLWindow(), 480, 160);
 #else
         glfwSetWindowSize(window.getGLFWwindow(), 480, 160);
 #endif
     });
-    return drawingPassed && resizePassed ? 0 : 1;
+    if (!resized) return 1;
+    if (renderer.getWidth() != 480 || renderer.getHeight() != 160)
+        throw std::runtime_error("The window manager did not allow a 480 x 160 output.");
+    const bool cornersPassed = verifyCorners(renderer, server, texture);
+    // Bars on the sides, then above and below, then none again.
+    const bool pillarPassed = verifyViewport(renderer, server, texture, 80, 40, {80, 0, 320, 160}, 4);
+    const bool letterPassed = verifyViewport(renderer, server, texture, 240, 40, {0, 40, 480, 80}, 2);
+    const bool clipPassed = verifyClip(renderer, server, texture);
+    const bool viewsPassed = verifyViews(renderer, server, texture);
+    const bool blendPassed = verifyTransparency(renderer, server, texture);
+    const bool seamsPassed = verifySeams(renderer, server, texture);
+    // Nothing above may leave a viewport or clip behind.
+    const bool resetPassed = verifyCorners(renderer, server, texture);
+    return drawingPassed && cornersPassed && pillarPassed && letterPassed && clipPassed &&
+           viewsPassed && blendPassed && seamsPassed && resetPassed ? 0 : 1;
 } catch (const std::exception& error) {
     std::cerr << "graphics-verification: " << error.what() << '\n';
     return 1;

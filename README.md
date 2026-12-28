@@ -207,16 +207,39 @@ cmake --build build-demo-gl --target graphics-verification
 
 Each run exits with a nonzero status if label opacity, cropped texture sampling,
 off-center rotation, or combined tint and opacity falls outside tolerance.
-The target also resizes its window and checks the corners of the new output.
+The target also resizes its window, then checks letterboxing, nested clips,
+two cameras, overlapping transparency in one batch, and panel seams.
 It needs 100% display scaling.
 Omit the PPM path to skip saving the frame. Each driver compares its 50% label
 to its own opaque label because font rasterization differs between drivers.
+
+### Draw at a fixed resolution
+
+Call `RenderingServer::setLogicalSize(width, height)` to keep one coordinate system
+at any window size. The scene is scaled, centered, and cut off at the bars.
+Engine code reaches the server through `RenderManager::getRenderingServer()`.
+Pass raw mouse positions to `outputToDrawing()` to get scene coordinates.
+
+### Add cameras, UI, and clips
+
+Attach these components to entities. Each one uses the entity's `TransformComponent`.
+
+- `CameraComponent` centers its view on the entity. Call `setZoom()` to scale and
+  `setViewport()` with fractions of the drawing area for split screen. Every enabled
+  camera draws the world once. `setOrder()` decides which view is on top.
+- `ScreenSpaceComponent` marks an entity and its children as UI. They ignore cameras
+  and draw over the world.
+- `ClipComponent` limits an entity and its children to a rectangle. Nested clips intersect.
+
+A scene without a camera draws as before. `graphics-demo --views` shows two cameras.
+For drawing outside the ECS, use `beginView()`, `pushClip()`, and `popClip()` on
+`RenderingServer`.
 
 ### Measure drawing cost
 
 Draw a fixed scene of small sprites with vsync off and print the frame statistics
 and median frame time. The default count is 2,000. Add `--interleaved` to change
-texture on every sprite. Configure with `-DCMAKE_BUILD_TYPE=RelWithDebInfo` and
+texture on every sprite, which prevents batching. Configure with `-DCMAKE_BUILD_TYPE=RelWithDebInfo` and
 run one benchmark at a time.
 
 ```sh

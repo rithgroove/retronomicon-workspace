@@ -4,8 +4,12 @@
 #include "retronomicon/math/vec2.h"
 #include "retronomicon/math/rect.h"
 #include "retronomicon/graphics/color.h"
+#include "retronomicon/graphics/renderer/draw_command.h"
+#include "retronomicon/graphics/renderer/viewport.h"
 
+#include <cstddef>
 #include <memory>
+#include <optional>
 
 namespace retronomicon::graphics::renderer {
 
@@ -38,7 +42,9 @@ public:
      * @brief Clear the screen (usually called before drawing each frame).
      *
      * Drivers also pick up a changed output size here, so getWidth() and
-     * getHeight() stay constant until the next clear.
+     * getHeight() stay constant until the next clear. Clearing covers the
+     * whole output and resets the viewport to it, one unit per pixel,
+     * without a clip.
      */
     virtual void clear() = 0;
 
@@ -51,6 +57,29 @@ public:
      * @brief Shutdown and release resources.
      */
     virtual void shutdown() = 0;
+
+    /**
+     * @brief Map later draws into part of the output, until the next clear.
+     *
+     * Draws outside the viewport are cut off.
+     * Drivers that cannot draw yet may keep this default, which does nothing.
+     *
+     * @param viewport Destination in output pixels from the top left.
+     * @param units    Size of the drawing area that fills the viewport.
+     */
+    virtual void setViewport(const Viewport& viewport, const Vec2& units) {
+        (void)viewport;
+        (void)units;
+    }
+
+    /**
+     * @brief Limit later draws to a non-empty area, or remove the limit.
+     *
+     * Drivers that cannot draw yet may keep this default, which does nothing.
+     *
+     * @param area Output pixels from the top left, already inside the viewport.
+     */
+    virtual void setClip(const std::optional<Viewport>& area) { (void)area; }
 
     // ------------------------------------------------------------
     // Rendering
@@ -78,7 +107,7 @@ public:
      * rotation, alpha blending, and color tinting.
      *
      * @param texture Texture to render.
-     * @param target  Position of the normalized anchor in screen pixels, plus size.
+     * @param target  Position of the normalized anchor in drawing units, plus size.
      * @param source  Top-left pixel rectangle, truncated to whole texels. Empty or out-of-bounds crops are skipped.
      * @param rotation Clockwise degrees about the target anchor.
      * @param alpha    Opacity multiplier (0.0f = invisible, 1.0f = opaque).
@@ -91,18 +120,34 @@ public:
                             float alpha = 1.0f,
                             const Color& color = Color::White()) = 0;
 
+    /**
+     * @brief Render commands in order that share a texture and sampling mode.
+     *
+     * The caller has already applied the clip. Drivers can override this to
+     * draw everything at once. The default draws one quad at a time.
+     */
+    virtual void renderBatch(const DrawCommand* commands, std::size_t count) {
+        for (std::size_t i = 0; i < count; ++i) {
+            const auto& command = commands[i];
+            // renderQuad has a separate opacity argument. Apply alpha once.
+            const Color rgb(command.tint.r(), command.tint.g(), command.tint.b(), 1.0f);
+            renderQuad(command.texture, command.destination, command.source,
+                       command.rotation, command.tint.a(), rgb);
+        }
+    }
+
     // ------------------------------------------------------------
     // Utilities
     // ------------------------------------------------------------
 
     /**
-     * @return The width of the drawing area in the units used by renderQuad.
-     * This is output pixels, which can exceed the window size on high-DPI displays.
+     * @return The output width in pixels, whatever the viewport.
+     * It can exceed the window size on high-DPI displays.
      */
     virtual int getWidth() const = 0;
 
     /**
-     * @return The height of the drawing area. See getWidth().
+     * @return The output height in pixels. See getWidth().
      */
     virtual int getHeight() const = 0;
 };
