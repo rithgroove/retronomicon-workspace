@@ -146,6 +146,39 @@ bool verify(const std::vector<Pixel>& frame) {
               << ", combined alpha=" << alphaErrors << '\n';
     return peak >= 254 && labelError <= 2 && !cropErrors && !rotationErrors && !alphaErrors;
 }
+// Letters of different heights must stand on one line.
+bool verifyBaseline(CaptureRenderer& renderer, graphics::renderer::RenderingServer& server,
+                    const std::shared_ptr<graphics::ITextureFactory>& factory) {
+    const std::string text = "ExitHalm";
+    auto font = std::make_shared<Font>(TEST_FONT, 32);
+    if (!font->load()) throw std::runtime_error("Could not load " TEST_FONT);
+    auto label = std::make_shared<entity::Entity>();
+    label->addComponent<component::TransformComponent>(16, 40)->setAnchor(0, 0);
+    label->addComponent<component::TextLabelComponent>(
+        font, std::make_shared<Color>(Color::White()), text)->generateTexture(factory);
+    label->start();
+    server.beginFrame();
+    system::RenderSystem::submit(*label, server);
+    server.endFrame();
+
+    // Find the lowest lit pixel of each letter from the columns that its advance covers.
+    const int w = renderer.getWidth(), h = renderer.getHeight();
+    std::vector<int> bottoms;
+    int left = 16;
+    for (char c : text) {
+        const int right = left + font->glyphTable().at(c).advanceX;
+        int bottom = -1;
+        for (int y = 0; y < h; ++y)
+            for (int x = left; x < right && x < w; ++x)
+                if (renderer.frame[y * w + x][0] > 128) bottom = y;
+        bottoms.push_back(bottom);
+        left = right;
+    }
+    const auto [low, high] = std::minmax_element(bottoms.begin(), bottoms.end());
+    std::cout << "Text baseline: letters end between rows " << *low << " and " << *high << '\n';
+    return *low >= 0 && *low == *high;
+}
+
 // Resize the live window and wait for the driver to notice.
 template <typename Resize>
 bool resizeOutput(CaptureRenderer& renderer, Resize resize) {
@@ -465,6 +498,7 @@ int main(int argc, char** argv) try {
     const bool viewsPassed = verifyViews(renderer, server, texture);
     const bool blendPassed = verifyTransparency(renderer, server, texture);
     const bool seamsPassed = verifySeams(renderer, server, texture);
+    const bool baselinePassed = verifyBaseline(renderer, server, factory);
     // Nothing above may leave a viewport or clip behind.
     const bool resetPassed = verifyCorners(renderer, server, texture);
 #ifdef DEMO_SDL
@@ -479,7 +513,7 @@ int main(int argc, char** argv) try {
     });
 #endif
     return quitPassed && drawingPassed && cornersPassed && pillarPassed && letterPassed && clipPassed &&
-           viewsPassed && blendPassed && seamsPassed && resetPassed ? 0 : 1;
+           viewsPassed && blendPassed && seamsPassed && baselinePassed && resetPassed ? 0 : 1;
 } catch (const std::exception& error) {
     std::cerr << "graphics-verification: " << error.what() << '\n';
     return 1;

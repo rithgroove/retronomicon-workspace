@@ -200,6 +200,23 @@ All nine builds also ran the five-node conversation example.
   Debian 11 image with audio disabled. ARM64 audio and physical handheld
   playback were not tested.
 
+## Menus, portraits and SDL text
+
+- `MenuListComponent` tracks a selection, skips disabled items, wraps at the ends and reports
+  the chosen index. `MenuSystem` drives it. `MenuScene` shows only the items passed to `addItem()`.
+- `CharacterLoader` reads the character files. `conversation-console` prints each portrait's area.
+- SDL text placed letters of different heights on different lines, because each glyph's offset
+  was applied twice. Glyphs are now trimmed, as in the OpenGL driver. Existing SDL text moves
+  slightly. `graphics-verification` now checks the baseline on both drivers.
+
+| Check, 28 December 2026 | Result |
+| --- | --- |
+| Tests: headless, SDL + SDL_mixer, OpenGL + OpenAL | 67/67, 78/78 and 71/71 passed |
+| SDL tests with address, leak and undefined-behavior sanitizers | 75/75 passed, ignoring leaks from SDL's D-Bus setup |
+| ARM64 suites, framebuffer checks and package under QEMU | Passed |
+| `graphics-verification` on SDL and OpenGL | No mismatched pixels, one baseline |
+| `MenuScene` and Jenna's five portraits, rendered offscreen with SDL | Correct selection color, crops and text |
+
 ## Gamepad and input handling
 
 - `Key::PadA` to `Key::PadMenu` read the D-pad, face, shoulder, trigger, Select, Start and

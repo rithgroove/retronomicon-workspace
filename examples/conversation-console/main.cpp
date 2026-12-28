@@ -1,3 +1,4 @@
+#include "retronomicon/conversation/character_loader.h"
 #include "retronomicon/conversation/conversation_loader.h"
 #include "retronomicon/conversation/conversation_state.h"
 
@@ -8,7 +9,19 @@
 
 namespace {
 
-void printTraversal(const retronomicon::conversation::ConversationDocument& document) {
+// The default speakers are optional, because any story file can be passed in.
+retronomicon::conversation::CharacterMap loadCharacters() {
+    try {
+        return retronomicon::conversation::CharacterLoader::loadCatalog(
+            RETRONOMICON_CHARACTER_CATALOG, RETRONOMICON_ASSET_ROOT);
+    } catch (const std::exception& error) {
+        std::cerr << "conversation-console: no portraits: " << error.what() << "\n";
+        return {};
+    }
+}
+
+void printTraversal(const retronomicon::conversation::ConversationDocument& document,
+                    const retronomicon::conversation::CharacterMap& characters) {
     retronomicon::conversation::ConversationState state(document);
     std::unordered_set<std::string> visited;
     while (const auto* node = state.current()) {
@@ -16,6 +29,11 @@ void printTraversal(const retronomicon::conversation::ConversationDocument& docu
             std::cout << "[loop detected at " << node->id << "]\n";
             return;
         }
+
+        const auto speaker = characters.find(node->speaker);
+        const auto* portrait = speaker == characters.end()
+            ? nullptr
+            : speaker->second.findPortrait(node->expression);
 
         std::cout << node->id << ": ";
         if (!node->speaker.empty()) {
@@ -30,6 +48,10 @@ void printTraversal(const retronomicon::conversation::ConversationDocument& docu
 
         if (!node->background.empty()) {
             std::cout << " [" << node->background << "]";
+        }
+
+        if (portrait) {
+            std::cout << " <" << portrait->image << " at " << portrait->x << "," << portrait->y << ">";
         }
 
         std::cout << "\n  " << node->text << "\n";
@@ -62,7 +84,7 @@ int main(int argc, char** argv) {
         if (!issues.empty()) {
             throw std::runtime_error(issues.front().message);
         }
-        printTraversal(document);
+        printTraversal(document, loadCharacters());
     } catch (const std::exception& error) {
         std::cerr << "conversation-console: " << error.what() << "\n";
         return 1;

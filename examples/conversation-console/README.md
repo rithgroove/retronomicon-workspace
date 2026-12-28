@@ -28,6 +28,9 @@ can be run from any working directory.
 
 ## Notes
 
+Each line also shows the speaker's portrait image and the area to draw, from
+`asset/conversation/characters.json`.
+
 The console follows the first choice automatically when it reaches a choice
 node. A future graphical example should present choices through the selected
 graphics/input backend instead.
