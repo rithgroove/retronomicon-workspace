@@ -31,3 +31,6 @@
 [submodule "wiki"]
 	path = wiki
 	url = git@github.com:rithgroove/retronomicon-workspace.wiki.git
+[submodule "retronomicon-input"]
+	path = retronomicon-input
+	url = git@github.com:rithgroove/retronomicon-input.git

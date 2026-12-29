@@ -11,6 +11,7 @@ should happen next, see `docs/status.md`.
 - `retronomicon/`: backend-neutral engine core, public interfaces, and tests.
 - `retronomicon/core/` contains the independent math and asset library.
 - `retronomicon-graphics/` provides shared drawing commands, the rendering server, and texture caching.
+- `retronomicon-input/` provides [standalone action mapping, key names and input state](retronomicon-input/README.md) through `Retronomicon::Input`.
 - `drivers/graphics/sdl/`: SDL window, renderer, texture, font asset, and raw input backend.
 - `drivers/graphics/opengl/`: OpenGL/GLFW window, renderer, texture, font asset, and raw input backend.
 - `drivers/graphics/vulkan/`: Vulkan backend scaffold using SDL for window/surface creation.
@@ -129,6 +130,7 @@ host discovery and execution. Copy the contents of `build-aarch64/bin/`
 ```sh
 ./engine_tests
 ./retronomicon-graphics-tests
+./retronomicon-input-tests
 ./retronomicon-conversation-tests
 ./conversation-console
 ```
@@ -351,11 +353,13 @@ graphics/audio backends.
 
 The core engine uses Catch2 tests in `retronomicon/tests/`. The conversation
 module has Catch2 tests in `retronomicon-conversation/tests/`. Graphics tests live in
-`retronomicon-graphics/tests/`. All three run after linking in native builds.
+`retronomicon-graphics/tests/`. Input tests live in `retronomicon-input/tests/`.
+These suites run after linking in native builds.
 
 ```sh
 cmake --build build --target engine_tests
 cmake --build build --target retronomicon-graphics-tests
+cmake --build build --target retronomicon-input-tests
 cmake --build build --target retronomicon-conversation-tests
 ```
 

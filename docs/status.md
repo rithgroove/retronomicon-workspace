@@ -14,6 +14,7 @@ graphics, audio, and gameplay modules.
 | Platformer demo | `platformer-demo` | Miho: Rooftop Run plays from title to end screen on SDL and OpenGL. A test searches the level for a way through. The title menu has a controls screen for changing keys and buttons. |
 | Combined game | `rooftop-scoop` | Story and platformer level in one program, on SDL and OpenGL. Its muOS package ran on the RG35XX SP (muOS 2502.0) on 29 December 2026: `mali` video, `opengles2` renderer, 640 × 480, ALSA sound, story and level loaded, exit status 0. The user finished the level, and it ran without stutter with sounds at the right moments. |
 | Conversation console | `conversation-console` | Builds and runs without graphics/audio backends. |
+| Shared input | `Retronomicon::Input` | Standalone C++17 action mapping, weighted axes and frame state. SDL and GLFW implement RawInput. |
 | Shared graphics | `retronomicon-graphics` | Stable draw ordering, frame submission, and a per-context texture cache. |
 | Graphics demo | `graphics-demo` | Explicit target for SDL and OpenGL. Pass `--once` to render a single frame. |
 | SDL graphics | `retronomicon-sdl` | Builds as a graphics/input/font backend. |
@@ -316,6 +317,7 @@ photo have not been checked yet.
 - `RenderSystem` queues sprite, label, and nine-slice draws. The engine and demo share this path. Custom renderables implement `submit(RenderingServer&) const`.
 - Phase 5 passed 23 tests on Linux x86-64 and AArch64 QEMU. Both desktop drivers rendered the updated logo.
 - The engine submodule expects the workspace graphics library. When configuring the engine separately, set `RETRONOMICON_GRAPHICS_SOURCE_DIR` if the library is outside its default sibling directory.
+- The engine also expects `retronomicon-input/` beside it. Set `RETRONOMICON_INPUT_SOURCE_DIR` for another location. ECS input actions stay in the engine.
 - Graphics backends own windows, rendering, textures, font assets, and raw input.
 - `retronomicon-audio` owns both players, asset implementations and pinned dependencies. SDL_mixer reuses the SDL2 target when graphics provides it.
 - Conversation data is backend-neutral under `retronomicon/conversation/...`.
