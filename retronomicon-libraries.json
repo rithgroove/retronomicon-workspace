@@ -56,7 +56,7 @@
     },
     "retronomicon-platformer": {
       "url": "git@github.com:rithgroove/retronomicon-platformer.git",
-      "revision": "d51204c4860fcece933100b39406e1c24dadb938"
+      "revision": "afb5e8b2d6cd428f32fb3a759833d45c71a70334"
     },
     "retronomicon-platformer-demo": {
       "url": "git@github.com:rithgroove/retronomicon-platformer-demo.git",
