@@ -36,7 +36,7 @@
     },
     "retronomicon-audio": {
       "url": "git@github.com:rithgroove/retronomicon-audio.git",
-      "revision": "8f8b18db6fc178a23abbf01c393ae3ddc8f885f9"
+      "revision": "2a32fa827aa2c315259c316f503e6dc986b7aebb"
     },
     "retronomicon-card-battle": {
       "url": "git@github.com:rithgroove/retronomicon-card-battle.git",
