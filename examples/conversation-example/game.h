@@ -21,7 +21,7 @@ struct Files {
 };
 
 /**
- * Bind the keys, register every scene and show the splash screen.
+ * Bind the keys, register every scene and open the requested scene.
  *
  * Scenes: "splash", "menu", "interview" and "scoop". Throws std::exception if a story or
  * character file is missing or invalid.
@@ -29,6 +29,6 @@ struct Files {
 void setup(const std::shared_ptr<retronomicon::engine::GameEngine>& engine,
            const std::shared_ptr<retronomicon::manager::TextureManager>& textures,
            const std::shared_ptr<retronomicon::asset::FontAsset>& font,
-           const Files& files);
+           const Files& files, const std::string& initialScene = "splash");
 
 } // namespace conversation_example

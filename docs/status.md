@@ -206,6 +206,11 @@ All nine builds also ran the five-node conversation example.
 
 ## Conversation game
 
+Launch either story with `conversation-example --story scoop` or `--story interview`.
+Add `--once` to render the opening frame and exit. Both stories ran on SDL software
+rendering and OpenGL on X11. Native SDL tests also check these launches when the dummy
+video driver and rendering are enabled and audio is disabled.
+
 `examples/conversation-example/` is a playable visual novel ([how to play](../examples/conversation-example/README.md)).
 Its scene, `DialogueScene`, is part of `retronomicon-conversation`. The splash and menu scenes
 now use drawing units and keep their images between visits.
@@ -258,7 +263,9 @@ ARM64 graphics, on the handheld or with a physical gamepad.
 | `graphics-verification` on SDL and OpenGL | No mismatched pixels |
 
 The SDL tests simulate gamepads, including muOS's button mapping for the RG35XX SP. No
-physical gamepad has been tested, and GLFW gamepad input has only been compiled.
+physical gamepad has been tested. The workspace target `input-adapter-tests` feeds SDL events
+and simulated GLFW device states through the production adapters and shared menu bindings.
+It checks press, release and switching devices without repeating an action.
 
 ## Phase 7 muOS package
 
@@ -326,14 +333,13 @@ photo have not been checked yet.
 ## Known Constraints
 
 - OpenAL decodes whole mono or stereo Ogg Vorbis tracks into memory. Streaming and fades remain unimplemented.
-- The graphical conversation example has not been rebuilt on top of the current backend interfaces.
 
 ## Recommended Next Work
 
-1. Add a graphical `conversation-example` that consumes `ConversationDocument` and `ConversationState`.
+1. Verify keyboard and gamepad switching with a physical controller on SDL and GLFW.
 2. Add a concrete XAudio2 implementation in `retronomicon-audio`.
 3. Replace legacy sandbox code with backend-neutral examples.
-4. Add adapter tests for input mapping and audio cue dispatch.
+4. Add adapter tests for audio cue dispatch.
 
 ## Retired sources
 

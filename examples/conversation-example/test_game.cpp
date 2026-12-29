@@ -121,14 +121,15 @@ const Keys gamepad{Key::PadUp, Key::PadDown, Key::PadA, Key::PadB};
 
 // The whole game with fake devices, played through its keys.
 struct Game {
-    explicit Game(Keys playerKeys = keyboard) : keys(playerKeys), m_cerr(std::cerr.rdbuf(m_errors.rdbuf())) {
+    explicit Game(Keys playerKeys = keyboard, const std::string& initialScene = "splash")
+        : keys(playerKeys), m_cerr(std::cerr.rdbuf(m_errors.rdbuf())) {
         engine = std::make_shared<engine::GameEngine>(
             std::make_shared<manager::RenderManager>(std::make_shared<Renderer>()),
             std::make_shared<scene::SceneManager>());
         engine->setInputModule(std::make_shared<input::InputMap>(), input);
         engine->setAudioPlayer(audio);
         conversation_example::setup(engine, std::make_shared<graphics::TextureManager>(factory),
-                                    std::make_shared<Font>(), {EXAMPLE_ROOT, EXAMPLE_STORIES});
+                                    std::make_shared<Font>(), {EXAMPLE_ROOT, EXAMPLE_STORIES}, initialScene);
     }
     ~Game() { std::cerr.rdbuf(m_cerr); }
 
@@ -285,4 +286,15 @@ TEST_CASE("Scenes are laid out in drawing units and the menu exits", "[game]") {
     game.press(Key::Up);
     game.input->pressed = {Key::Enter};
     game.engine->run();
+}
+
+TEST_CASE("Opening a story directly still lets the player return to the menu", "[game]") {
+    for (const auto& [scene, firstNode] : std::vector<std::pair<std::string, std::string>>{
+             {"scoop", "door"}, {"interview", "start"}}) {
+        Game game(gamepad, scene);
+        REQUIRE(game.dialogue());
+        REQUIRE(game.node() == firstNode);
+        game.press(Key::PadB);
+        REQUIRE(game.scene() == "MenuScene");
+    }
 }

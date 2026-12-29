@@ -18,6 +18,14 @@ cmake --build build-sdl
 
 For OpenGL, use `OPENGL` with `OPENAL`. Add `--fullscreen` to fill the screen.
 
+Use `--story scoop` or `--story interview` as the first option to skip the splash and menu.
+Escape or gamepad B still returns to the menu. Add `--once` to render one frame and exit.
+For example, to check the Interview scene without a display in an SDL build with audio disabled, run
+
+```sh
+SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software ./build-sdl/bin/conversation-example --story interview --once
+```
+
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
 | Select | Up, Down | D-pad |

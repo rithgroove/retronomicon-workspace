@@ -27,6 +27,13 @@ target_compile_definitions(conversation-example PRIVATE
 if(RETRONOMICON_GRAPHICS_BACKEND STREQUAL "SDL")
     target_link_libraries(conversation-example PRIVATE SDL2 SDL2_ttf)
     target_compile_definitions(conversation-example PRIVATE SDL_MAIN_HANDLED)
+    if(NOT CMAKE_CROSSCOMPILING AND SDL_DUMMYVIDEO AND SDL_RENDER AND RETRONOMICON_AUDIO_BACKEND STREQUAL "NONE")
+        foreach(story IN ITEMS scoop interview)
+            add_test(NAME conversation-render-${story} COMMAND conversation-example --story ${story} --once)
+            set_tests_properties(conversation-render-${story} PROPERTIES
+                ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_RENDER_DRIVER=software" TIMEOUT 15)
+        endforeach()
+    endif()
 else()
     target_link_libraries(conversation-example PRIVATE glad glfw)
 endif()

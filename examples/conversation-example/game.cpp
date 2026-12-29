@@ -16,7 +16,7 @@ using conversation::DialogueScene;
 void setup(const std::shared_ptr<engine::GameEngine>& engine,
            const std::shared_ptr<manager::TextureManager>& textures,
            const std::shared_ptr<asset::FontAsset>& font,
-           const Files& files) {
+           const Files& files, const std::string& initialScene) {
     // The engine owns the scenes, so their callbacks must not own the engine.
     const auto show = [weak = std::weak_ptr(engine)](const char* scene) {
         return [weak, scene] {
@@ -56,7 +56,7 @@ void setup(const std::shared_ptr<engine::GameEngine>& engine,
     addStory("scoop", files.stories + "/the_scoop.json");
     addStory("interview", files.root + "/asset/conversation/conversation.json");
 
-    engine->changeScene("splash");
+    engine->changeScene(initialScene);
 }
 
 } // namespace conversation_example

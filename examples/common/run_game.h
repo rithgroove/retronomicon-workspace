@@ -63,8 +63,14 @@ inline void logDevice(SDL_Renderer* renderer) {
 template <typename Setup>
 int runGame(int argc, char** argv, const char* name, const char* title,
             const std::string& fontPath, int fontSize, const Setup& setup) try {
-    const bool fullscreen = argc == 2 && std::string_view(argv[1]) == "--fullscreen";
-    if (argc > 1 && !fullscreen) throw std::runtime_error("the only option is --fullscreen");
+    bool fullscreen = false;
+    bool once = false;
+    for (int i = 1; i < argc; ++i) {
+        const std::string_view option(argv[i]);
+        if (option == "--fullscreen") fullscreen = true;
+        else if (option == "--once") once = true;
+        else throw std::runtime_error("expected --fullscreen or --once");
+    }
     constexpr int windowWidth = 960, windowHeight = 720;
 
     // The window comes first, so that it outlives everything that uses it.
@@ -106,7 +112,8 @@ int runGame(int argc, char** argv, const char* name, const char* title,
 #endif
 
     setup(engine, textures, font);
-    engine->run();
+    if (once) engine->tick(1.0f / 60.0f);
+    else engine->run();
     return 0;
 } catch (const std::exception& error) {
     std::cerr << name << ": " << error.what() << '\n';
