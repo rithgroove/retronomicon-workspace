@@ -86,9 +86,10 @@ if ! in_container /src sh -euc '
         -DRETRONOMICON_GRAPHICS_BACKEND=SDL -DRETRONOMICON_AUDIO_BACKEND=SDL_MIXER \
         -DSDL2TTF_VENDORED=ON \
         -DBUILD_SHARED_LIBS=OFF -DSDL_SHARED=ON -DSDL_STATIC=ON
-    cmake --build /out/build --parallel "$1" --target graphics-demo conversation-example
+    cmake --build /out/build --parallel "$1" --target graphics-demo conversation-example rooftop-scoop
     cmake --install /out/build --component graphics-device --prefix /out/apps/Retronomicon
     cmake --install /out/build --component conversation-example --prefix "/out/apps/The Scoop"
+    cmake --install /out/build --component rooftop-scoop --prefix "/out/apps/Rooftop Scoop"
     cp /src/examples/graphics-demo/mux_launch.sh /out/apps/Retronomicon/
     chmod +x /out/apps/Retronomicon/mux_launch.sh' sh "$jobs" >"$out/demo.log" 2>&1; then
     tail -n 20 "$out/demo.log" >&2
@@ -127,7 +128,7 @@ container=$!
 cat <<EOF
 == muOS is opening in a window. Close the window or press Ctrl+C here to stop.
    Arrows or WASD: move   L: A (select)   K: B (back)   I/J: X/Y   H/F: Start/Select
-   Retronomicon and The Scoop are under Applications. The Scoop uses the arrows,
+   Retronomicon, The Scoop and Rooftop Scoop are under Applications. The Scoop uses the arrows,
    Enter and Escape. After changing code, run
    ./run-muos-pc.sh --build-only and open it again. Log: build-muos-pc/run.log
 EOF

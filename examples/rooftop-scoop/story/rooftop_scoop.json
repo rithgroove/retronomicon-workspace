@@ -1,0 +1,128 @@
+{
+  "start": "door",
+  "background": {
+    "office-door": "asset/image/office_door.png",
+    "rooftop": "asset/image/rooftop.png"
+  },
+  "nodes": {
+    "door": {
+      "speaker": "jenna",
+      "expression": "serious",
+      "background": "office-door",
+      "text": "Midnight deadline, and the hero academy has gone silent. That smells like a story.",
+      "actions": [
+        {
+          "type": "music",
+          "value": "asset/sound/music/background_music.ogg"
+        }
+      ],
+      "next": "note"
+    },
+    "note": {
+      "text": "A note is taped to the door: \"Everyone to the roof. Tell no one.\"",
+      "actions": [
+        {
+          "type": "sound",
+          "value": "asset/sound/foley/funny_swish.ogg"
+        }
+      ],
+      "next": "where"
+    },
+    "where": {
+      "speaker": "jenna",
+      "expression": "happy",
+      "text": "Tell no one? They clearly don't know any reporters.",
+      "choices": [
+        {
+          "text": "Head for the roof",
+          "next": "roof"
+        },
+        {
+          "text": "Call the editor first",
+          "next": "call"
+        }
+      ]
+    },
+    "call": {
+      "speaker": "jenna",
+      "expression": "angry",
+      "text": "Boss, it's me. ...He says to bring him a headline or not come back.",
+      "next": "roof"
+    },
+    "roof": {
+      "speaker": "jenna",
+      "expression": "happy",
+      "background": "rooftop",
+      "text": "Found them! The whole school is up here, training in secret.",
+      "actions": [
+        {
+          "type": "sound",
+          "value": "asset/sound/foley/funny_swish.ogg"
+        }
+      ],
+      "next": "student"
+    },
+    "student": {
+      "speaker": "Student",
+      "text": "Please don't print this. The villains read the paper too.",
+      "next": "decide"
+    },
+    "decide": {
+      "speaker": "jenna",
+      "expression": "asking",
+      "text": "My biggest story ever, or their secret?",
+      "choices": [
+        {
+          "text": "Print the story",
+          "next": "print"
+        },
+        {
+          "text": "Keep the secret",
+          "next": "secret"
+        }
+      ]
+    },
+    "print": {
+      "speaker": "jenna",
+      "expression": "serious",
+      "text": "The people of Futuropia deserve the truth. Hold the front page!",
+      "next": "ending_print"
+    },
+    "ending_print": {
+      "text": "Every copy sells by dawn. By noon, every villain in Futuropia knows where to find the academy.",
+      "actions": [
+        {
+          "type": "music",
+          "value": ""
+        }
+      ],
+      "next": "miho_print"
+    },
+    "secret": {
+      "speaker": "jenna",
+      "expression": "default",
+      "text": "Boss? No story here. Just an empty school and a cold night.",
+      "next": "ending_secret"
+    },
+    "ending_secret": {
+      "text": "A month later, the villains find the rooftops anyway. But this time, someone is ready.",
+      "actions": [
+        {
+          "type": "sound",
+          "value": "asset/sound/foley/funny_swish.ogg"
+        }
+      ],
+      "next": "miho_secret"
+    },
+    "miho_print": {
+      "speaker": "Miho",
+      "text": "They come over the roofs? Then so do I.",
+      "next": null
+    },
+    "miho_secret": {
+      "speaker": "Miho",
+      "text": "You kept our secret, Jenna. Now let me keep your city.",
+      "next": null
+    }
+  }
+}

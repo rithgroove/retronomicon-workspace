@@ -56,7 +56,7 @@ Keep platform APIs out of everything above the last line. The core and graphics 
 - **Coordinates**: Drivers receive viewports and clips in output pixels from the top left and convert as needed. `IRenderer::getWidth()` is output pixels, while `RenderingServer::getWidth()` is drawing units, which differ once a logical size is set.
 - **Drivers**: SDL and OpenGL are working. Vulkan is a scaffold and DirectX is a placeholder.
 - **Conversation**: `retronomicon/conversation/` headers are the active, backend-neutral API (`ConversationLoader` → `ConversationDocument` → `ConversationState`). `DialogueScene` in the same module is the visual novel scene, and `examples/conversation-example/` is the game built on it.
-- **Platformer**: `retronomicon-platformer/` holds the rules (`PlatformerWorld`, fixed 1/60 s steps) and `PlatformerScene`, which draws them. `retronomicon-platformer-demo/` is the game built on it. Its `asset/sprite/` images are not cleared for publishing, so never use or package them. [sprite-requirement.md](sprite-requirement.md) describes the art to replace the placeholders. The [plan](wiki/Platformer-Plan.md) has the design and the steps still open.
+- **Platformer**: `retronomicon-platformer/` holds the rules (`PlatformerWorld`, fixed 1/60 s steps, with `PlayerController` for movement and `PlayerAttack` for the punches) and `PlatformerScene`, which draws them. `retronomicon-platformer-demo/` is the game built on it. Its `asset/sprite/` images are not cleared for publishing, so never use or package them. `examples/rooftop-scoop/` joins the story and this level in one game, and `examples/common/run_game.h` holds the startup code of the graphical examples. [sprite-requirement.md](sprite-requirement.md) describes the art to replace the placeholders. The [plan](wiki/Platformer-Plan.md) has the design and the steps still open.
 
 ### Legacy code
 
@@ -75,12 +75,12 @@ Inspect each affected submodule's branch before committing, since some check out
 The [graphics plan](wiki/Retronomicon-Graphic-refactor-plan.md) tracks phases. Phases 0–6 and 8 are complete on SDL and OpenGL, and the plan's [phase 8 breakdown](wiki/Retronomicon-Graphic-refactor-plan.md#phase-8-breakdown) explains how the parts fit together. High-DPI output is untested. **Phase 7 still needs one run on physical ARM64 hardware.**
 
 - The ArkOS handheld is dead (power chip), so do not plan around it or suggest reflashing it.
-- The user has an Anbernic RG35XX SP running muOS (MustardOS), which can stand in. It is a flip handheld with a 640 × 480 screen, a D-pad and no analog sticks. It runs muOS 2502.0 PIXIE (glibc 2.38), which lacks `SETUP_APP`. The user played The Scoop on it on 29 December 2026 with working graphics and sound. `graphics.log` and `game.log` are in `/mnt/mmc/MUOS/application/` on the device and still need reading. Record any result as muOS on that model, not as ArkOS.
+- The user has an Anbernic RG35XX SP running muOS (MustardOS), which can stand in. It is a flip handheld with a 640 × 480 screen, a D-pad and no analog sticks. It runs muOS 2502.0 PIXIE (glibc 2.38), which lacks `SETUP_APP`. The user played The Scoop on it on 29 December 2026 with working graphics and sound. The logs belong in `/mnt/mmc/MUOS/application/` on the device. `game.log` was read on 29 December 2026: SDL 2.28.5, `mali` video, `opengles2` renderer, 640 × 480, exit status 0. There was no `graphics.log`, so the graphics demo has not been run there yet. Record any result as muOS on that model, not as ArkOS.
 - The ARM64 build passed all tests, `graphics-verification`, and the staged `--device` demo under QEMU with SDL's software renderer. It was built with Ubuntu's GCC 15 toolchain and needs `GLIBC_2.43`, so it will probably not start on handheld firmware.
 
 ### Docker cross-build (done)
 
-`./build-muos.sh` does steps 1, 2, and 4 below and creates `build-muos/Retronomicon/` and `build-muos/The Scoop/`, muOS application folders for the demo and the example game. Results are in [docs/status.md](docs/status.md#phase-7-muos-package). Step 3 is still open.
+`./build-muos.sh` does steps 1, 2, and 4 below and creates `build-muos/Retronomicon/`, `build-muos/The Scoop/` and `build-muos/Rooftop Scoop/`, muOS application folders for the demo and the example games. Results are in [docs/status.md](docs/status.md#phase-7-muos-package). Step 3 is still open.
 
 The aim is to test everything except the real device on any x86-64 PC with Docker.
 

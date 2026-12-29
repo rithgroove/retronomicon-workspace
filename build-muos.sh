@@ -1,5 +1,5 @@
 #!/bin/sh
-# Cross-build the SDL demo and the example game in Docker, test them with QEMU, and
+# Cross-build the SDL demo and the example games in Docker, test them with QEMU, and
 # package both for muOS.
 # Usage: ./build-muos.sh [output directory]
 # MAX_GLIBC is the newest glibc version the device provides.
@@ -22,6 +22,7 @@ prefix=/usr/aarch64-linux-gnu
 build=/out/build
 app=/out/Retronomicon
 game="/out/The Scoop"
+scoop="/out/Rooftop Scoop"
 
 # Link the C++ runtime statically, so the device only has to supply glibc and SDL2.
 cmake -S /src -B "$build" -DCMAKE_BUILD_TYPE=Release \
@@ -34,11 +35,12 @@ cmake -S /src -B "$build" -DCMAKE_BUILD_TYPE=Release \
 cmake --build "$build" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-$(nproc)}" \
     --target all graphics-demo graphics-verification
 
-rm -rf "$app" "$game"
+rm -rf "$app" "$game" "$scoop"
 cmake --install "$build" --component graphics-device --prefix "$app"
 cp /src/examples/graphics-demo/mux_launch.sh "$app/"
 chmod +x "$app/mux_launch.sh"
 cmake --install "$build" --component conversation-example --prefix "$game"
+cmake --install "$build" --component rooftop-scoop --prefix "$scoop"
 
 export SDL_VIDEODRIVER=dummy SDL_RENDER_DRIVER=software SDL_AUDIODRIVER=dummy
 emulate() { qemu-aarch64 -L "$prefix" -E "LD_LIBRARY_PATH=$build/lib" "$@"; }
@@ -46,13 +48,15 @@ echo "== Framebuffer checks"
 emulate "$build/bin/graphics-verification"
 echo "== Packaged demo"
 (cd "$app" && emulate ./graphics-demo --device)
-echo "== Packaged game"
+echo "== Packaged games"
 # SDL turns the signal into a close request, so a healthy game exits with 0.
 (cd "$game" && timeout --preserve-status 15 \
     qemu-aarch64 -L "$prefix" -E "LD_LIBRARY_PATH=$build/lib" ./conversation-example --fullscreen)
+(cd "$scoop" && timeout --preserve-status 15 \
+    qemu-aarch64 -L "$prefix" -E "LD_LIBRARY_PATH=$build/lib" ./rooftop-scoop --fullscreen)
 
 echo "== Runtime requirements"
-for program in "$app/graphics-demo" "$game/conversation-example"; do
+for program in "$app/graphics-demo" "$game/conversation-example" "$scoop/rooftop-scoop"; do
     echo "$program"
     readelf -d "$program" | grep NEEDED
     needs() { readelf -V "$program" | grep -o "$1_[0-9][0-9.]*" | sort -uV | tail -n 1; }
@@ -68,8 +72,10 @@ for program in "$app/graphics-demo" "$game/conversation-example"; do
     fi
 done
 
-(cd /out && rm -f Retronomicon-muos.zip TheScoop-muos.zip &&
+(cd /out && rm -f Retronomicon-muos.zip TheScoop-muos.zip RooftopScoop-muos.zip &&
     cmake -E tar cf Retronomicon-muos.zip --format=zip Retronomicon &&
     cmake -E tar cf TheScoop-muos.zip --format=zip "The Scoop" &&
+    cmake -E tar cf RooftopScoop-muos.zip --format=zip "Rooftop Scoop" &&
+    cp RooftopScoop-muos.zip RooftopScoop.muxapp &&
     cp Retronomicon-muos.zip Retronomicon.muxapp && cp TheScoop-muos.zip TheScoop.muxapp)
-echo "Packages ready: Retronomicon/ and The Scoop/, each also as .zip and .muxapp"
+echo "Packages ready: Retronomicon/, The Scoop/ and Rooftop Scoop/, each also as .zip and .muxapp"

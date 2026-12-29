@@ -11,7 +11,8 @@ graphics, audio, and gameplay modules.
 | Engine | `retronomicon` | Builds and runs Catch2 tests. |
 | Conversation data | `retronomicon-conversation` | Builds, validates JSON, and has traversal tests. |
 | Platformer | `retronomicon-platformer` | Rules, tilemap, camera and playable scene build and have tests. |
-| Platformer demo | `platformer-demo` | Miho: Rooftop Run plays from title to end screen on SDL and OpenGL. A test searches the level for a way through. The muOS package is [planned](../wiki/Platformer-Plan.md). |
+| Platformer demo | `platformer-demo` | Miho: Rooftop Run plays from title to end screen on SDL and OpenGL. A test searches the level for a way through. The title menu has a controls screen for changing keys and buttons. |
+| Combined game | `rooftop-scoop` | Story and platformer level in one program, on SDL and OpenGL. Its muOS package ran on the RG35XX SP (muOS 2502.0) on 29 December 2026: `mali` video, `opengles2` renderer, 640 × 480, ALSA sound, story and level loaded, exit status 0. The user finished the level, and it ran without stutter with sounds at the right moments. |
 | Conversation console | `conversation-console` | Builds and runs without graphics/audio backends. |
 | Shared graphics | `retronomicon-graphics` | Stable draw ordering, frame submission, and a per-context texture cache. |
 | Graphics demo | `graphics-demo` | Explicit target for SDL and OpenGL. Pass `--once` to render a single frame. |

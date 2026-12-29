@@ -100,6 +100,10 @@ if(RETRONOMICON_BUILD_PLATFORMER_DEMO)
     add_subdirectory(retronomicon-platformer-demo retronomicon_platformer_demo_build)
 endif()
 
+if(RETRONOMICON_BUILD_CONVERSATION_EXAMPLE AND RETRONOMICON_BUILD_PLATFORMER_DEMO)
+    add_subdirectory(examples/rooftop-scoop)
+endif()
+
 message(STATUS "Retronomicon graphics backend: ${RETRONOMICON_GRAPHICS_BACKEND}")
 message(STATUS "Retronomicon audio backend: ${RETRONOMICON_AUDIO_BACKEND}")
 

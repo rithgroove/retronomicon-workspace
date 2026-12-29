@@ -23,6 +23,7 @@ should happen next, see `docs/status.md`.
 - `examples/graphics-demo/` draws the same layered scene with SDL or OpenGL.
 - `examples/conversation-console/`: backend-neutral conversation data example.
 - `examples/conversation-example/`: short visual novel with two endings, on SDL or OpenGL ([how to play](examples/conversation-example/README.md)).
+- `examples/rooftop-scoop/`: one game from both gameplay modules, a story followed by the platformer level ([how to play](examples/rooftop-scoop/README.md)).
 - `sandbox/`: legacy sample app; opt in while it is migrated to backend-neutral APIs.
 - `asset/`: shared runtime assets for examples.
 
@@ -169,6 +170,7 @@ device limit. To test on a handheld running muOS 2601.0 or newer:
 
 The example game in `build-muos/The Scoop/` installs the same way and writes `game.log`
 ([details](examples/conversation-example/README.md#install-on-a-muos-handheld)).
+So does the combined game in `build-muos/Rooftop Scoop/`.
 
 ## Preview the demo in the muOS menu on a PC
 
