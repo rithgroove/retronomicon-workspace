@@ -59,6 +59,10 @@ elseif(NOT RETRONOMICON_GRAPHICS_BACKEND STREQUAL "NONE")
     message(FATAL_ERROR "Unknown RETRONOMICON_GRAPHICS_BACKEND: ${RETRONOMICON_GRAPHICS_BACKEND}")
 endif()
 
+if(TARGET retronomicon-sdl-input OR TARGET retronomicon-opengl-input)
+    add_subdirectory(tests/input)
+endif()
+
 if(NOT RETRONOMICON_AUDIO_BACKEND STREQUAL "NONE")
     add_subdirectory(retronomicon-audio retronomicon_audio_build)
     if(RETRONOMICON_AUDIO_BACKEND STREQUAL "SDL_MIXER")
