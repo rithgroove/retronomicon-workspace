@@ -64,11 +64,30 @@ if(TARGET Retronomicon::Audio)
 endif()
 ```
 
-The catalog records CMake settings in `options` and nested Git paths in
-`submodules`. Initialize those paths recursively. For `fallbackSubmodules`,
-use the path only if the named CMake target is absent. For example, SDL_mixer
-can reuse SDL2 from the graphics driver. The catalog does not fetch code.
-Check `status` before choosing a legacy, example or incomplete implementation.
+### Fetch a selection
+
+From a non-recursive Git checkout, use Python 3.9+ to preview the dependency
+graph, then fetch and configure the selected libraries. For example, a
+platformer with dialogue, SDL graphics and SDL_mixer needs these four IDs.
+
+```sh
+python3 tools/fetch_libraries.py platformer conversation sdl sdl-mixer --dry-run
+python3 tools/fetch_libraries.py platformer conversation sdl sdl-mixer --configure build-game
+cmake --build build-game
+(cd build-game && ctest --output-on-failure)
+```
+
+Omit `--configure` to fetch only. Add `--shallow` to request depth-one clones.
+The tool checks the selected pins against Git and updates only the listed
+submodules. It leaves existing unrelated checkouts in place. Use a separate
+build directory per selection. The defaults below still apply to a full build.
+
+The catalog lists direct dependencies and any extra `workspaceDependencies`.
+A driver can supply a target in `providesTargets`, so the resolver skips
+the corresponding `fallbackSubmodules` path. It initializes `submodules`
+and `nestedSubmodules` explicitly. See the workspace wiki for
+[selection recipes](https://github.com/rithgroove/retronomicon-workspace/wiki/Selecting-Libraries)
+and [public APIs](https://github.com/rithgroove/retronomicon-workspace/wiki/Library-API).
 
 CMake 3.19+ checks the active aliases against the catalog at configure time.
 Use Python 3.9+ to check URLs, staged revisions and dependencies with

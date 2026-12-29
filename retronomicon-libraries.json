@@ -100,7 +100,8 @@
       "submodules": [
         "external/catch2",
         "external/json"
-      ]
+      ],
+      "minimumCMake": "3.16"
     },
     "sdl": {
       "repository": "drivers/graphics/sdl",
@@ -112,12 +113,21 @@
         "input"
       ],
       "options": {
-        "RETRONOMICON_GRAPHICS_BACKEND": "SDL"
+        "RETRONOMICON_GRAPHICS_BACKEND": "SDL",
+        "SDL2TTF_VENDORED": "ON"
       },
       "submodules": [
         "external/SDL2",
         "external/SDL2_ttf"
-      ]
+      ],
+      "providesTargets": [
+        "SDL2::SDL2"
+      ],
+      "nestedSubmodules": {
+        "external/SDL2_ttf": [
+          "external/freetype"
+        ]
+      }
     },
     "opengl": {
       "repository": "drivers/graphics/opengl",
@@ -150,6 +160,12 @@
       "submodules": [
         "external/SDL2",
         "external/vulkan"
+      ],
+      "providesTargets": [
+        "SDL2::SDL2"
+      ],
+      "workspaceDependencies": [
+        "engine"
       ]
     },
     "directx": {

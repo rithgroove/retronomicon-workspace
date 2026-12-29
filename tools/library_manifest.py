@@ -40,10 +40,11 @@ def main():
             raise SystemExit(f"Duplicate {field} in library manifest")
     graph = TopologicalSorter()
     for name, lib in libraries.items():
-        missing = set(lib["dependencies"]) - libraries.keys()
+        dependencies = lib["dependencies"] + lib.get("workspaceDependencies", [])
+        missing = set(dependencies) - libraries.keys()
         if missing:
             raise SystemExit(f"{name} has unknown dependencies: {sorted(missing)}")
-        graph.add(name, *lib["dependencies"])
+        graph.add(name, *dependencies)
     graph.prepare()  # Raises CycleError with the offending path.
     if args.update:
         data["repositories"] = repos

@@ -6,6 +6,8 @@ Retronomicon is a C++17 game engine workspace. The goal is portable graphics acr
 
 Consult [retronomicon-libraries.json](retronomicon-libraries.json) for library dependencies, repository revisions and CMake targets. See the [manifest guide](README.md#library-manifest-and-cmake-targets) before changing pins or aliases.
 
+For a game-specific checkout, preview the library IDs with `python3 tools/fetch_libraries.py input --dry-run`. Replace `input` with the requested IDs and use `--configure build-game` instead of `--dry-run` to fetch and configure them. See the workspace wiki pages [Selecting Libraries](https://github.com/rithgroove/retronomicon-workspace/wiki/Selecting-Libraries) and [Library API](https://github.com/rithgroove/retronomicon-workspace/wiki/Library-API).
+
 ## Build and test
 
 Requires CMake 3.15 or newer and a C++17 compiler. On Debian or Ubuntu, the SDL and OpenGL drivers also need the window system headers: `libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxinerama-dev libgl-dev`. Without them SDL still builds, but fails at startup with "No available video device". Add `-DGLFW_BUILD_WAYLAND=OFF` for OpenGL if the Wayland headers are missing.

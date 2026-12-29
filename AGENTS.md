@@ -14,6 +14,8 @@ When changing modules here, prepare them for that workflow:
 
 Use [retronomicon-libraries.json](retronomicon-libraries.json) for repository pins, dependencies and public CMake targets. Keep [the aliases](cmake/RetronomiconTargets.cmake) in sync. After staging submodule updates, run `python3 tools/library_manifest.py --update` and review the manifest diff.
 
+For a game-specific checkout, preview the library IDs with `python3 tools/fetch_libraries.py input --dry-run`. Replace `input` with the requested IDs and use `--configure build-game` instead of `--dry-run` to fetch and configure them. See the workspace wiki pages [Selecting Libraries](https://github.com/rithgroove/retronomicon-workspace/wiki/Selecting-Libraries) and [Library API](https://github.com/rithgroove/retronomicon-workspace/wiki/Library-API).
+
 ## Project Structure & Module Organization
 
 This repository is a C++17 CMake workspace for Retronomicon modules. The base engine lives in `retronomicon/`. Graphics backends live under `drivers/graphics/{sdl,opengl,vulkan,directx}/`. Audio players and their dependencies live in `retronomicon-audio/`. Gameplay modules live in `retronomicon-conversation/`, `retronomicon-card-battle/`, and `retronomicon-platformer/`. Active examples live under `examples/`; legacy experiments live under `sandbox/`. Public headers live under each module's `include/` tree, with implementations under `src/`. Shared runtime data is in `asset/`. Treat `external/` folders as vendored dependency code unless intentionally updating third-party libraries.
