@@ -238,6 +238,11 @@ bool resizeOutput(CaptureRenderer& renderer, Resize resize) {
         std::cout << "Resize: the output size did not change\n";
         return false;
     }
+#ifndef DEMO_SDL
+    // GLFW can report the new size before the GL back buffer has grown.
+    // Present the cleared resize frame before capturing the corner pattern.
+    renderer.Driver::show();
+#endif
     return true;
 }
 
