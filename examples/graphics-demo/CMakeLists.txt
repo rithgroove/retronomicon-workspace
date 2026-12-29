@@ -2,7 +2,7 @@
 add_executable(graphics-demo EXCLUDE_FROM_ALL main.cpp)
 add_executable(graphics-verification EXCLUDE_FROM_ALL verify.cpp)
 foreach(target IN ITEMS graphics-demo graphics-verification)
-    target_link_libraries(${target} PRIVATE Retronomicon::Graphics ${RETRONOMICON_GRAPHICS_TARGET})
+    target_link_libraries(${target} PRIVATE Retronomicon::Graphics Retronomicon::GraphicsBackend)
     target_compile_definitions(${target} PRIVATE DEMO_${RETRONOMICON_GRAPHICS_BACKEND})
     if(RETRONOMICON_GRAPHICS_BACKEND STREQUAL "SDL")
         target_link_libraries(${target} PRIVATE SDL2)

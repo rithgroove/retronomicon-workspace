@@ -4,7 +4,7 @@ set(ROOFTOPS "${PROJECT_SOURCE_DIR}/retronomicon-platformer-demo")
 # The game itself needs no driver, so its tests run in every build.
 add_library(rooftop-scoop-game STATIC game.cpp)
 target_include_directories(rooftop-scoop-game PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(rooftop-scoop-game PUBLIC retronomicon-conversation platformer-demo-game)
+target_link_libraries(rooftop-scoop-game PUBLIC Retronomicon::Conversation Retronomicon::PlatformerDemo)
 
 if(TARGET Catch2::Catch2WithMain)
     add_executable(rooftop-scoop-tests test_game.cpp)
@@ -24,7 +24,7 @@ endif()
 add_executable(rooftop-scoop main.cpp)
 target_link_libraries(rooftop-scoop PRIVATE
     rooftop-scoop-game Retronomicon::Graphics
-    ${RETRONOMICON_GRAPHICS_TARGET} ${RETRONOMICON_AUDIO_TARGET})
+    Retronomicon::GraphicsBackend $<TARGET_NAME_IF_EXISTS:Retronomicon::Audio>)
 target_compile_definitions(rooftop-scoop PRIVATE
     EXAMPLE_${RETRONOMICON_GRAPHICS_BACKEND}
     EXAMPLE_ROOT="${PROJECT_SOURCE_DIR}"

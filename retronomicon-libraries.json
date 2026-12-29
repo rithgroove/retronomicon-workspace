@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "minimumCMake": "3.15",
+  "cxxStandard": 17,
+  "aliasesFile": "cmake/RetronomiconTargets.cmake",
+  "selectors": {
+    "RETRONOMICON_GRAPHICS_BACKEND": {
+      "target": "Retronomicon::GraphicsBackend",
+      "default": "NONE"
+    },
+    "RETRONOMICON_AUDIO_BACKEND": {
+      "target": "Retronomicon::Audio",
+      "default": "NONE"
+    }
+  },
+  "repositories": {
+    "drivers/graphics/directx": {
+      "url": "git@github.com:rithgroove/retronomicon-directx.git",
+      "revision": "d74cdf174a1916806735b1c30e9aa3aa626fde0e"
+    },
+    "drivers/graphics/opengl": {
+      "url": "git@github.com:rithgroove/retronomicon-opengl.git",
+      "revision": "efdf9e213c0e0419c4f9891844d609263bda9281"
+    },
+    "drivers/graphics/sdl": {
+      "url": "git@github.com:rithgroove/retronomicon-sdl.git",
+      "revision": "56bc41c9b48650696c2d8ad800bdf54287005c38"
+    },
+    "drivers/graphics/vulkan": {
+      "url": "git@github.com:rithgroove/retronomicon-vulkan.git",
+      "revision": "05aaa8ff0c9f811c45d4e1b2156d8550df31179d"
+    },
+    "retronomicon": {
+      "url": "git@github.com:rithgroove/retronomicon-core.git",
+      "revision": "86bc4dd2b09e2d448e3d2d7d73640810b4599d57"
+    },
+    "retronomicon-audio": {
+      "url": "git@github.com:rithgroove/retronomicon-audio.git",
+      "revision": "8f8b18db6fc178a23abbf01c393ae3ddc8f885f9"
+    },
+    "retronomicon-card-battle": {
+      "url": "git@github.com:rithgroove/retronomicon-card-battle.git",
+      "revision": "3ded5c3bf5d85b9a560ecaae6d147ee0e56a106c"
+    },
+    "retronomicon-conversation": {
+      "url": "git@github.com:rithgroove/retronomicon-conversation.git",
+      "revision": "d8d6c043219826f9cd72d73eafca2b1768c821dd"
+    },
+    "retronomicon-graphics": {
+      "url": "git@github.com:rithgroove/retronomicon-graphic.git",
+      "revision": "8d71383d0da9ff1e46b54b7e36df8a0d6a5526ba"
+    },
+    "retronomicon-input": {
+      "url": "git@github.com:rithgroove/retronomicon-input.git",
+      "revision": "7d19504dcf1d4cbcdd6358c30939066902b5658a"
+    },
+    "retronomicon-platformer": {
+      "url": "git@github.com:rithgroove/retronomicon-platformer.git",
+      "revision": "d1789a90502bf7a07c40863d02dd5e337b22d78b"
+    },
+    "retronomicon-platformer-demo": {
+      "url": "git@github.com:rithgroove/retronomicon-platformer-demo.git",
+      "revision": "ae1b83ef6a838c7e2d18747aea4b27a5658a02ad"
+    }
+  },
+  "libraries": {
+    "core": {
+      "repository": "retronomicon",
+      "target": "Retronomicon::Core",
+      "buildTarget": "retronomicon-core",
+      "dependencies": [],
+      "subdirectory": "core",
+      "submodules": [
+        "external/stb"
+      ]
+    },
+    "graphics": {
+      "repository": "retronomicon-graphics",
+      "target": "Retronomicon::Graphics",
+      "buildTarget": "retronomicon-graphics",
+      "dependencies": [
+        "core"
+      ]
+    },
+    "input": {
+      "repository": "retronomicon-input",
+      "target": "Retronomicon::Input",
+      "buildTarget": "retronomicon-input",
+      "dependencies": []
+    },
+    "engine": {
+      "repository": "retronomicon",
+      "target": "Retronomicon::Engine",
+      "buildTarget": "retronomicon",
+      "dependencies": [
+        "core",
+        "graphics",
+        "input"
+      ],
+      "submodules": [
+        "external/catch2",
+        "external/json"
+      ]
+    },
+    "sdl": {
+      "repository": "drivers/graphics/sdl",
+      "target": "Retronomicon::SDL",
+      "buildTarget": "retronomicon-sdl",
+      "dependencies": [
+        "engine",
+        "graphics",
+        "input"
+      ],
+      "options": {
+        "RETRONOMICON_GRAPHICS_BACKEND": "SDL"
+      },
+      "submodules": [
+        "external/SDL2",
+        "external/SDL2_ttf"
+      ]
+    },
+    "opengl": {
+      "repository": "drivers/graphics/opengl",
+      "target": "Retronomicon::OpenGL",
+      "buildTarget": "retronomicon-opengl",
+      "dependencies": [
+        "engine",
+        "graphics",
+        "input"
+      ],
+      "options": {
+        "RETRONOMICON_GRAPHICS_BACKEND": "OPENGL"
+      },
+      "submodules": [
+        "external/glfw",
+        "external/glm"
+      ]
+    },
+    "vulkan": {
+      "repository": "drivers/graphics/vulkan",
+      "target": "Retronomicon::Vulkan",
+      "buildTarget": "retronomicon-vulkan",
+      "dependencies": [
+        "graphics"
+      ],
+      "options": {
+        "RETRONOMICON_GRAPHICS_BACKEND": "VULKAN"
+      },
+      "status": "scaffold",
+      "submodules": [
+        "external/SDL2",
+        "external/vulkan"
+      ]
+    },
+    "directx": {
+      "repository": "drivers/graphics/directx",
+      "target": "Retronomicon::DirectX",
+      "buildTarget": "retronomicon-directx",
+      "dependencies": [
+        "engine"
+      ],
+      "options": {
+        "RETRONOMICON_GRAPHICS_BACKEND": "DIRECTX"
+      },
+      "status": "placeholder",
+      "interfaceOnly": true
+    },
+    "sdl-mixer": {
+      "repository": "retronomicon-audio",
+      "target": "Retronomicon::SDLMixer",
+      "buildTarget": "retronomicon-audio-sdl-mixer",
+      "dependencies": [
+        "engine"
+      ],
+      "options": {
+        "RETRONOMICON_AUDIO_BACKEND": "SDL_MIXER"
+      },
+      "submodules": [
+        "external/SDL2_mixer"
+      ],
+      "fallbackSubmodules": {
+        "SDL2::SDL2": "external/SDL2"
+      },
+      "minimumCMake": "3.16"
+    },
+    "openal": {
+      "repository": "retronomicon-audio",
+      "target": "Retronomicon::OpenAL",
+      "buildTarget": "retronomicon-audio-openal",
+      "dependencies": [
+        "engine"
+      ],
+      "options": {
+        "RETRONOMICON_AUDIO_BACKEND": "OPENAL"
+      },
+      "submodules": [
+        "external/openal"
+      ],
+      "dependencyCxxStandard": 20
+    },
+    "xaudio2": {
+      "repository": "retronomicon-audio",
+      "target": "Retronomicon::XAudio2",
+      "buildTarget": "retronomicon-audio-xaudio2",
+      "dependencies": [
+        "engine"
+      ],
+      "options": {
+        "RETRONOMICON_AUDIO_BACKEND": "XAUDIO2"
+      },
+      "status": "scaffold",
+      "interfaceOnly": true
+    },
+    "conversation": {
+      "repository": "retronomicon-conversation",
+      "target": "Retronomicon::Conversation",
+      "buildTarget": "retronomicon-conversation",
+      "dependencies": [
+        "engine"
+      ],
+      "options": {
+        "RETRONOMICON_BUILD_CONVERSATION": "ON"
+      }
+    },
+    "platformer": {
+      "repository": "retronomicon-platformer",
+      "target": "Retronomicon::Platformer",
+      "buildTarget": "retronomicon-platformer",
+      "dependencies": [
+        "engine"
+      ],
+      "options": {
+        "RETRONOMICON_BUILD_PLATFORMER": "ON"
+      }
+    },
+    "card-battle": {
+      "repository": "retronomicon-card-battle",
+      "target": "Retronomicon::CardBattle",
+      "buildTarget": "retronomicon-card-battle",
+      "dependencies": [
+        "engine"
+      ],
+      "options": {
+        "RETRONOMICON_BUILD_CARD_BATTLE": "ON"
+      },
+      "status": "legacy"
+    },
+    "platformer-demo": {
+      "repository": "retronomicon-platformer-demo",
+      "target": "Retronomicon::PlatformerDemo",
+      "buildTarget": "platformer-demo-game",
+      "dependencies": [
+        "platformer"
+      ],
+      "options": {
+        "RETRONOMICON_BUILD_PLATFORMER_DEMO": "ON"
+      },
+      "status": "example"
+    }
+  }
+}

@@ -28,6 +28,54 @@ should happen next, see `docs/status.md`.
 - `sandbox/`: legacy sample app; opt in while it is migrated to backend-neutral APIs.
 - `asset/`: shared runtime assets for examples.
 
+## Library manifest and CMake targets
+
+[retronomicon-libraries.json](retronomicon-libraries.json) catalogs the libraries
+available to games. Use `libraries` to look up a feature and follow its
+`dependencies` by ID. Each `repository` is a checkout path and a key into
+`repositories`, which stores its Git URL and pinned revision. For example,
+`core` and `engine` use the same checkout. Core builds from its `core/` subdirectory.
+
+| Feature | Public link targets |
+| --- | --- |
+| Foundation | `Retronomicon::Core`, `Retronomicon::Graphics`, `Retronomicon::Input` |
+| Engine | `Retronomicon::Engine` |
+| Gameplay | `Retronomicon::Conversation`, `Retronomicon::Platformer` |
+| Graphics drivers | `Retronomicon::SDL`, `Retronomicon::OpenGL` |
+| Audio players | `Retronomicon::SDLMixer`, `Retronomicon::OpenAL` |
+| Scaffolds and placeholders | `Retronomicon::Vulkan`, `Retronomicon::DirectX`, `Retronomicon::XAudio2` |
+| Legacy and example libraries | `Retronomicon::CardBattle`, `Retronomicon::PlatformerDemo` |
+
+Use the manifest's `target` in `target_link_libraries`. The workspace includes
+[RetronomiconTargets.cmake](cmake/RetronomiconTargets.cmake) after adding the
+modules. A separate project can include that file after adding the corresponding
+concrete targets. Core, Graphics and Input also supply their aliases directly.
+The existing `buildTarget` names still work with `cmake --build ... --target`
+except for interface-only libraries, which have no build step.
+
+For a game with a graphics driver and optional sound, link the selected
+backends through the workspace aliases. Each alias exists only when its
+selector is set to a backend other than `NONE`.
+
+```cmake
+target_link_libraries(my_game PRIVATE Retronomicon::Engine Retronomicon::GraphicsBackend)
+if(TARGET Retronomicon::Audio)
+    target_link_libraries(my_game PRIVATE Retronomicon::Audio)
+endif()
+```
+
+The catalog records CMake settings in `options` and nested Git paths in
+`submodules`. Initialize those paths recursively. For `fallbackSubmodules`,
+use the path only if the named CMake target is absent. For example, SDL_mixer
+can reuse SDL2 from the graphics driver. The catalog does not fetch code.
+Check `status` before choosing a legacy, example or incomplete implementation.
+
+CMake 3.19+ checks the active aliases against the catalog at configure time.
+Use Python 3.9+ to check URLs, staged revisions and dependencies with
+`python3 tools/library_manifest.py`. After staging a submodule update, run
+`python3 tools/library_manifest.py --update` and review the JSON diff.
+The update changes repository metadata only.
+
 ## Build
 
 Initialize submodules first:

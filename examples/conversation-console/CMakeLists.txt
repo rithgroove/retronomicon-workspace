@@ -4,7 +4,7 @@ add_executable(conversation-console
 
 target_link_libraries(conversation-console
     PRIVATE
-        retronomicon-conversation
+        Retronomicon::Conversation
 )
 
 target_compile_definitions(conversation-console

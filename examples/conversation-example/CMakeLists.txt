@@ -1,7 +1,7 @@
 # The game itself needs no driver, so its tests run in every build.
 add_library(conversation-example-game STATIC game.cpp)
 target_include_directories(conversation-example-game PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(conversation-example-game PUBLIC retronomicon-conversation)
+target_link_libraries(conversation-example-game PUBLIC Retronomicon::Conversation)
 
 if(TARGET Catch2::Catch2WithMain)
     add_executable(conversation-example-tests test_game.cpp)
@@ -19,7 +19,7 @@ endif()
 add_executable(conversation-example main.cpp)
 target_link_libraries(conversation-example PRIVATE
     conversation-example-game Retronomicon::Graphics
-    ${RETRONOMICON_GRAPHICS_TARGET} ${RETRONOMICON_AUDIO_TARGET})
+    Retronomicon::GraphicsBackend $<TARGET_NAME_IF_EXISTS:Retronomicon::Audio>)
 target_compile_definitions(conversation-example PRIVATE
     EXAMPLE_${RETRONOMICON_GRAPHICS_BACKEND}
     EXAMPLE_ROOT="${PROJECT_SOURCE_DIR}"

@@ -99,13 +99,20 @@ else()
     set(RETRONOMICON_EXAMPLE_ASSET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/asset")
 endif()
 
+if(RETRONOMICON_BUILD_PLATFORMER_DEMO)
+    add_subdirectory(retronomicon-platformer-demo retronomicon_platformer_demo_build)
+endif()
+
+include(cmake/RetronomiconTargets.cmake)
+# JSON support was added in CMake 3.19. Keep older workspace builds working.
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.19)
+    include(tests/check_library_targets.cmake)
+    check_library_targets("${CMAKE_CURRENT_SOURCE_DIR}/retronomicon-libraries.json")
+endif()
+
 if(RETRONOMICON_BUILD_CONVERSATION_EXAMPLE)
     add_subdirectory(examples/conversation-console)
     add_subdirectory(examples/conversation-example)
-endif()
-
-if(RETRONOMICON_BUILD_PLATFORMER_DEMO)
-    add_subdirectory(retronomicon-platformer-demo retronomicon_platformer_demo_build)
 endif()
 
 if(RETRONOMICON_BUILD_CONVERSATION_EXAMPLE AND RETRONOMICON_BUILD_PLATFORMER_DEMO)

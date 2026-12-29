@@ -1,5 +1,19 @@
 # Repository Guidelines
 
+## Long-Term Goal for Game Development
+
+Keep this workspace focused on engine development and integration testing. A separate, lightweight game starter is planned for later. Its `AGENTS.md` and `CLAUDE.md` should guide Codex and Claude from a game description to a working C++17 project with `CMakeLists.txt`, `src/`, `asset/`, and `libraries/`.
+
+The agent should identify the requested features and target platform, then fetch, configure, and link only the required libraries and their dependencies. For example, a platformer with dialogue, SDL graphics, and SDL_mixer audio needs the engine, shared graphics and input, the SDL driver, audio, platformer, and conversation modules. It can skip card battle, other drivers, and demo games.
+
+When changing modules here, prepare them for that workflow:
+
+- Keep repository locations, compatible revisions, CMake targets, backend options, and dependencies explicit and machine-readable.
+- Retain useful dependencies between libraries. Make them discoverable so an agent can resolve them automatically.
+- Document public APIs with working examples and test supported module and backend combinations.
+
+Use [retronomicon-libraries.json](retronomicon-libraries.json) for repository pins, dependencies and public CMake targets. Keep [the aliases](cmake/RetronomiconTargets.cmake) in sync. After staging submodule updates, run `python3 tools/library_manifest.py --update` and review the manifest diff.
+
 ## Project Structure & Module Organization
 
 This repository is a C++17 CMake workspace for Retronomicon modules. The base engine lives in `retronomicon/`. Graphics backends live under `drivers/graphics/{sdl,opengl,vulkan,directx}/`. Audio players and their dependencies live in `retronomicon-audio/`. Gameplay modules live in `retronomicon-conversation/`, `retronomicon-card-battle/`, and `retronomicon-platformer/`. Active examples live under `examples/`; legacy experiments live under `sandbox/`. Public headers live under each module's `include/` tree, with implementations under `src/`. Shared runtime data is in `asset/`. Treat `external/` folders as vendored dependency code unless intentionally updating third-party libraries.
