@@ -32,7 +32,7 @@
     },
     "retronomicon": {
       "url": "git@github.com:rithgroove/retronomicon-core.git",
-      "revision": "86bc4dd2b09e2d448e3d2d7d73640810b4599d57"
+      "revision": "455cddfd8239d00487a4d7f7af76068e5464f983"
     },
     "retronomicon-audio": {
       "url": "git@github.com:rithgroove/retronomicon-audio.git",
@@ -56,7 +56,7 @@
     },
     "retronomicon-platformer": {
       "url": "git@github.com:rithgroove/retronomicon-platformer.git",
-      "revision": "d5c382d625cdf965d6f98f0a0e6ce2e53b6de4ff"
+      "revision": "d51204c4860fcece933100b39406e1c24dadb938"
     },
     "retronomicon-platformer-demo": {
       "url": "git@github.com:rithgroove/retronomicon-platformer-demo.git",
