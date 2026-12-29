@@ -66,7 +66,7 @@ Keep platform APIs out of everything above the last line. The core and graphics 
 
 ## Submodules and publishing
 
-The engine, each driver, audio, the gameplay modules, and the wiki are submodules. `retronomicon-graphics/`, `examples/`, and `docs/` belong to the workspace repository.
+The engine, shared graphics, input, each driver, audio, gameplay modules and wiki are submodules. The `retronomicon-graphics/` path tracks the `retronomicon-graphic` repository. The workspace owns `examples/` and `docs/`.
 
 Inspect each affected submodule's branch before committing, since some check out detached. The last checkout used `remove_sdl` for the engine, `main` for SDL and OpenGL, and `master` for the wiki. Push submodule commits first, then commit their updated references on workspace `main`. Avoid `git_push.sh`: it runs `git add -A`, commits, and pushes across several repositories. Keep build directories and device logs out of Git.
 

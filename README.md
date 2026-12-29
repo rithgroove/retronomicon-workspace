@@ -10,7 +10,7 @@ should happen next, see `docs/status.md`.
 
 - `retronomicon/`: backend-neutral engine core, public interfaces, and tests.
 - `retronomicon/core/` contains the independent math and asset library.
-- `retronomicon-graphics/` provides shared drawing commands, the rendering server, and texture caching.
+- `retronomicon-graphics/` checks out [retronomicon-graphic](https://github.com/rithgroove/retronomicon-graphic) for shared drawing commands, the rendering server and texture caching.
 - `retronomicon-input/` provides [standalone action mapping, key names and input state](retronomicon-input/README.md) through `Retronomicon::Input`.
 - `drivers/graphics/sdl/`: SDL window, renderer, texture, font asset, and raw input backend.
 - `drivers/graphics/opengl/`: OpenGL/GLFW window, renderer, texture, font asset, and raw input backend.
@@ -37,7 +37,7 @@ git submodule update --init --recursive
 ```
 
 After updating an existing checkout, run the same submodule command to
-initialize the new audio dependencies. Use fresh build directories because
+initialize the graphics, input and audio submodules. Use fresh build directories because
 old CMake caches can still point to paths inside graphics drivers. Build the engine from the
 workspace root so it can resolve the shared graphics library.
 
@@ -92,7 +92,9 @@ Supported values are:
 The C++17 target `Retronomicon::Core` provides math and asset loading.
 `Retronomicon::Graphics` links it publicly. These builds omit the ECS,
 game loop, and platform drivers. Core needs the bundled stb headers.
-The graphics tests also use the bundled Catch2 checkout.
+The graphics tests also use the bundled Catch2 checkout. Outside the workspace,
+set `-DRETRONOMICON_CORE_SOURCE_DIR=/path/to/retronomicon-core` when configuring
+graphics. Use the repository root containing `core/` and `external/`.
 
 ```sh
 cmake -S retronomicon/core -B build-foundation

@@ -320,7 +320,7 @@ photo have not been checked yet.
 
 ## Important Boundaries
 
-- The core engine owns scene traversal and orchestration. The shared graphics library exposes `Retronomicon::Graphics` and depends on `Retronomicon::Core`.
+- The core engine owns scene traversal and orchestration. The [retronomicon-graphic](https://github.com/rithgroove/retronomicon-graphic) submodule at `retronomicon-graphics/` exposes `Retronomicon::Graphics` and depends on `Retronomicon::Core`.
 - `RenderSystem` queues sprite, label, and nine-slice draws. The engine and demo share this path. Custom renderables implement `submit(RenderingServer&) const`.
 - Phase 5 passed 23 tests on Linux x86-64 and AArch64 QEMU. Both desktop drivers rendered the updated logo.
 - The engine submodule expects the workspace graphics library. When configuring the engine separately, set `RETRONOMICON_GRAPHICS_SOURCE_DIR` if the library is outside its default sibling directory.

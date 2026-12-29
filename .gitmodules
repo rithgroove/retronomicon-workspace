@@ -34,3 +34,6 @@
 [submodule "retronomicon-input"]
 	path = retronomicon-input
 	url = git@github.com:rithgroove/retronomicon-input.git
+[submodule "retronomicon-graphics"]
+	path = retronomicon-graphics
+	url = git@github.com:rithgroove/retronomicon-graphic.git
