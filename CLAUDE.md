@@ -6,7 +6,7 @@ Retronomicon is a C++17 game engine workspace. The goal is portable graphics acr
 
 Consult [retronomicon-libraries.json](retronomicon-libraries.json) for library dependencies, repository revisions and CMake targets. See the [manifest guide](README.md#library-manifest-and-cmake-targets) before changing pins or aliases.
 
-For a game-specific checkout, preview the library IDs with `python3 tools/fetch_libraries.py input --dry-run`. Replace `input` with the requested IDs and use `--configure build-game` instead of `--dry-run` to fetch and configure them. See the workspace wiki pages [Selecting Libraries](https://github.com/rithgroove/retronomicon-workspace/wiki/Selecting-Libraries) and [Library API](https://github.com/rithgroove/retronomicon-workspace/wiki/Library-API).
+For a game-specific checkout, preview the library IDs with `python3 tools/fetch_libraries.py input --dry-run`. Replace `input` with the requested IDs and use `--configure build-game` instead of `--dry-run` to fetch and configure them. See the workspace wiki pages [Game Development Guide](https://github.com/rithgroove/retronomicon-workspace/wiki/Game-Development-Guide), [Selecting Libraries](https://github.com/rithgroove/retronomicon-workspace/wiki/Selecting-Libraries) and [Library API](https://github.com/rithgroove/retronomicon-workspace/wiki/Library-API).
 
 ## Build and test
 

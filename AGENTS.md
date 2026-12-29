@@ -14,7 +14,7 @@ When changing modules here, prepare them for that workflow:
 
 Use [retronomicon-libraries.json](retronomicon-libraries.json) for repository pins, dependencies and public CMake targets. Keep [the aliases](cmake/RetronomiconTargets.cmake) in sync. After staging submodule updates, run `python3 tools/library_manifest.py --update` and review the manifest diff.
 
-For a game-specific checkout, preview the library IDs with `python3 tools/fetch_libraries.py input --dry-run`. Replace `input` with the requested IDs and use `--configure build-game` instead of `--dry-run` to fetch and configure them. See the workspace wiki pages [Selecting Libraries](https://github.com/rithgroove/retronomicon-workspace/wiki/Selecting-Libraries) and [Library API](https://github.com/rithgroove/retronomicon-workspace/wiki/Library-API).
+For a game-specific checkout, preview the library IDs with `python3 tools/fetch_libraries.py input --dry-run`. Replace `input` with the requested IDs and use `--configure build-game` instead of `--dry-run` to fetch and configure them. See the workspace wiki pages [Game Development Guide](https://github.com/rithgroove/retronomicon-workspace/wiki/Game-Development-Guide), [Selecting Libraries](https://github.com/rithgroove/retronomicon-workspace/wiki/Selecting-Libraries) and [Library API](https://github.com/rithgroove/retronomicon-workspace/wiki/Library-API).
 
 ## Project Structure & Module Organization
 
