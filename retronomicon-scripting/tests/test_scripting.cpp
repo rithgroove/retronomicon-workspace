@@ -10,15 +10,15 @@ using component::TransformComponent;
 using scripting::ScriptComponent;
 using scripting::ScriptSystem;
 
-TEST_CASE("Lua scripts start once and keep per-entity state in the scene", "[lua]") {
+TEST_CASE("Scripts start once and keep per-entity state in the scene", "[scripting]") {
     auto root = std::make_shared<scene::Scene>("root");
     root->addSystem(std::make_unique<ScriptSystem>());
     auto child = std::make_shared<entity::Entity>("child");
     root->addChildEntity(child);
     auto first = root->addComponent<TransformComponent>();
     auto second = child->addComponent<TransformComponent>();
-    auto script = root->addComponent<ScriptComponent>(SCRIPT_FIXTURES "actor.lua");
-    auto other = child->addComponent<ScriptComponent>(SCRIPT_FIXTURES "actor.lua");
+    auto script = root->addComponent<ScriptComponent>(SCRIPT_FIXTURES "actor" SCRIPT_EXT);
+    auto other = child->addComponent<ScriptComponent>(SCRIPT_FIXTURES "actor" SCRIPT_EXT);
     root->start();
     root->start();
     REQUIRE(script->lastError().empty());
@@ -43,18 +43,18 @@ TEST_CASE("Lua scripts start once and keep per-entity state in the scene", "[lua
     REQUIRE_FALSE(root->isVisible());
 }
 
-TEST_CASE("Lua load and callback errors disable only the failing component", "[lua]") {
+TEST_CASE("Script load and callback errors disable only the failing component", "[scripting]") {
     auto root = std::make_shared<scene::Scene>("root");
     root->addSystem(std::make_unique<ScriptSystem>());
     auto child = std::make_shared<entity::Entity>("child");
     root->addChildEntity(child);
     auto transform = child->addComponent<TransformComponent>();
-    auto working = child->addComponent<ScriptComponent>(SCRIPT_FIXTURES "actor.lua");
+    auto working = child->addComponent<ScriptComponent>(SCRIPT_FIXTURES "actor" SCRIPT_EXT);
     std::string file, message;
-    SECTION("missing file") { file = "missing.lua"; message = "missing.lua"; }
-    SECTION("invalid callback") { file = "invalid.lua"; message = "onStart"; }
-    SECTION("missing transform") { file = "actor.lua"; message = "TransformComponent"; }
-    SECTION("update failure") { file = "broken.lua"; message = "update failed"; }
+    SECTION("missing file") { file = "missing" SCRIPT_EXT; message = "missing" SCRIPT_EXT; }
+    SECTION("invalid callback") { file = "invalid" SCRIPT_EXT; message = "onStart"; }
+    SECTION("missing transform") { file = "actor" SCRIPT_EXT; message = "TransformComponent"; }
+    SECTION("update failure") { file = "broken" SCRIPT_EXT; message = "update failed"; }
     auto bad = root->addComponent<ScriptComponent>(SCRIPT_FIXTURES + file);
     root->start();
     root->update(1);
@@ -68,11 +68,11 @@ TEST_CASE("Lua load and callback errors disable only the failing component", "[l
     REQUIRE(working->lastError().find("event failed") != std::string::npos);
 }
 
-TEST_CASE("Lua bindings release the owner and ignore expired entities", "[lua]") {
+TEST_CASE("Script bindings release the owner and ignore expired entities", "[scripting]") {
     auto actor = std::make_shared<entity::Entity>("actor");
     std::weak_ptr<entity::Entity> weak = actor;
     actor->addComponent<TransformComponent>();
-    auto script = actor->addComponent<ScriptComponent>(SCRIPT_FIXTURES "actor.lua");
+    auto script = actor->addComponent<ScriptComponent>(SCRIPT_FIXTURES "actor" SCRIPT_EXT);
     actor->start();
     actor.reset();
     REQUIRE(weak.expired());

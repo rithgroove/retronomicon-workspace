@@ -23,6 +23,14 @@ class LibrarySelection(unittest.TestCase):
         self.assertEqual(self.plan("engine")["options"]["RETRONOMICON_SCRIPTING_BACKEND"], "NONE")
         self.assertIn("Retronomicon::Lua", self.plan("lua", "vulkan")["targets"])
 
+    def test_python_selects_only_one_script_backend(self):
+        plan = self.plan("python")
+        self.assertEqual(plan["submodules"], self.plan("engine")["submodules"])
+        self.assertEqual(plan["options"]["RETRONOMICON_SCRIPTING_BACKEND"], "PYTHON")
+        self.assertIn("Retronomicon::Python", plan["targets"])
+        with self.assertRaises(ValueError):
+            self.plan("lua", "python")
+
     def test_input_only(self):
         plan = self.plan("input")
         self.assertEqual(plan["submodules"], {".": ["retronomicon-input"]})

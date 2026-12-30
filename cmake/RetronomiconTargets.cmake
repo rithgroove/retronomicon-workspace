@@ -14,6 +14,7 @@ retronomicon_alias(CardBattle retronomicon-card-battle)
 retronomicon_alias(PlatformerDemo platformer-demo-game)
 
 retronomicon_alias(Lua retronomicon-scripting-lua)
+retronomicon_alias(Python retronomicon-scripting-python)
 if(RETRONOMICON_SCRIPTING_TARGET)
     retronomicon_alias(Scripting ${RETRONOMICON_SCRIPTING_TARGET})
 endif()

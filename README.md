@@ -16,7 +16,7 @@ should happen next, see `docs/status.md`.
 - `drivers/graphics/opengl/`: OpenGL/GLFW window, renderer, texture, font asset, and raw input backend.
 - `drivers/graphics/vulkan/`: [Vulkan sprite renderer](drivers/graphics/vulkan/README.md) with SDL window and surface creation.
 - `drivers/graphics/directx/`: DirectX backend placeholder target.
-- [`retronomicon-scripting/`](retronomicon-scripting/README.md) provides optional Lua gameplay scripts and a headless example.
+- [`retronomicon-scripting/`](retronomicon-scripting/README.md) provides optional Lua or Python gameplay scripts and a headless example.
 - `retronomicon-audio/`: audio backend targets for SDL_mixer, OpenAL, and XAudio2 scaffold.
 - `retronomicon-conversation/`: backend-neutral visual-novel conversation data and traversal module.
 - `retronomicon-platformer/`: platformer module: collision, movement, level files and the scene that plays a level.
@@ -36,7 +36,7 @@ available to games. Use `libraries` to look up a feature and follow its
 `dependencies` by ID. Each `repository` is a checkout path and a key into
 `repositories`, which stores its Git URL and pinned revision. For example,
 `core` and `engine` use the same checkout. Core builds from its `core/` subdirectory.
-A repository value of `.` refers to sources in this workspace, such as the Lua module.
+A repository value of `.` refers to sources in this workspace, such as the scripting module.
 
 | Feature | Public link targets |
 | --- | --- |
@@ -44,7 +44,7 @@ A repository value of `.` refers to sources in this workspace, such as the Lua m
 | Engine | `Retronomicon::Engine` |
 | Gameplay | `Retronomicon::Conversation`, `Retronomicon::Platformer` |
 | Graphics drivers | `Retronomicon::SDL`, `Retronomicon::OpenGL`, `Retronomicon::Vulkan` |
-| Scripting | `Retronomicon::Lua` via `Retronomicon::Scripting` |
+| Scripting | `Retronomicon::Lua` or `Retronomicon::Python` via `Retronomicon::Scripting` |
 | Audio players | `Retronomicon::SDLMixer`, `Retronomicon::OpenAL` |
 | Scaffolds and placeholders | `Retronomicon::DirectX`, `Retronomicon::XAudio2` |
 | Legacy and example libraries | `Retronomicon::CardBattle`, `Retronomicon::PlatformerDemo` |
@@ -155,7 +155,7 @@ a C++20 compiler. SDL_mixer requires CMake 3.16 or newer. With audio set to `NON
 Supported values are:
 
 - `RETRONOMICON_GRAPHICS_BACKEND`: `NONE`, `SDL`, `OPENGL`, `VULKAN`, `DIRECTX`
-- `RETRONOMICON_SCRIPTING_BACKEND`: `NONE` (default), `LUA` (CMake 3.18+, [setup and example](retronomicon-scripting/README.md))
+- `RETRONOMICON_SCRIPTING_BACKEND`: `NONE` (default), `LUA`, `PYTHON` (CMake 3.18+, [setup and example](retronomicon-scripting/README.md))
 - `RETRONOMICON_AUDIO_BACKEND`: `NONE`, `SDL_MIXER`, `OPENAL`, `XAUDIO2`
 
 ## Build core and graphics independently

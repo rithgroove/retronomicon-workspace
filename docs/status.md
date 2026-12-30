@@ -19,7 +19,8 @@ graphics, audio, and gameplay modules.
 | Graphics demo | `graphics-demo` | Explicit target for SDL and OpenGL. Pass `--once` to render a single frame. |
 | SDL graphics | `retronomicon-sdl` | Builds as a graphics/input/font backend. |
 | OpenGL graphics | `retronomicon-opengl` | Builds as a graphics/input/font backend. |
-| Lua scripting | `retronomicon-scripting-lua` | Select `RETRONOMICON_SCRIPTING_BACKEND=LUA` for [entity scripts and the console example](../retronomicon-scripting/README.md). Python gameplay remains archived. |
+| Lua scripting | `retronomicon-scripting-lua` | Select `RETRONOMICON_SCRIPTING_BACKEND=LUA` for [entity scripts and the console example](../retronomicon-scripting/README.md). |
+| Python scripting | `retronomicon-scripting-python` | Select `RETRONOMICON_SCRIPTING_BACKEND=PYTHON` with CPython 3.9+ development files. See the [setup guide](../retronomicon-scripting/README.md). |
 | Vulkan graphics | `retronomicon-vulkan` | Renders batched sprites in an SDL window. Run `vulkan-verification` and `graphics-demo --views` on a display. |
 | DirectX graphics | `retronomicon-directx` | Builds as a placeholder target. |
 | SDL_mixer audio | `retronomicon-audio-sdl-mixer` | Builds with SDL, OpenGL or no graphics driver. |

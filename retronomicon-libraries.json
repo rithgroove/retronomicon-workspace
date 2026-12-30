@@ -289,6 +289,19 @@
       "options": {
         "RETRONOMICON_SCRIPTING_BACKEND": "LUA"
       }
+    },
+    "python": {
+      "repository": ".",
+      "subdirectory": "retronomicon-scripting",
+      "minimumCMake": "3.18",
+      "target": "Retronomicon::Python",
+      "buildTarget": "retronomicon-scripting-python",
+      "dependencies": [
+        "engine"
+      ],
+      "options": {
+        "RETRONOMICON_SCRIPTING_BACKEND": "PYTHON"
+      }
     }
   }
 }

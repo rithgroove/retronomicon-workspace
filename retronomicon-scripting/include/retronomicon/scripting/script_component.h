@@ -6,6 +6,8 @@
 
 namespace retronomicon::scripting {
 
+namespace detail { struct Instance; }
+
 // One script instance per entity. Its interpreter never owns the entity.
 class ScriptComponent final : public component::Component {
 public:
@@ -21,8 +23,7 @@ public:
     const std::string& lastError() const { return error; }
 
 private:
-    struct Instance;
-    std::unique_ptr<Instance> instance;
+    std::unique_ptr<detail::Instance> instance;
     std::string path;
     std::string error;
     bool enabled = true;
