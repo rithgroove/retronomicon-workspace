@@ -40,7 +40,7 @@
     },
     "retronomicon-audio": {
       "url": "git@github.com:rithgroove/retronomicon-audio.git",
-      "revision": "2a32fa827aa2c315259c316f503e6dc986b7aebb"
+      "revision": "4edbab545ac15f9e2b50ebc79d234183cca03da7"
     },
     "retronomicon-card-battle": {
       "url": "git@github.com:rithgroove/retronomicon-card-battle.git",

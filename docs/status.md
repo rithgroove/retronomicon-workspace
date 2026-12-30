@@ -340,7 +340,7 @@ photo have not been checked yet.
 
 ## Known Constraints
 
-- OpenAL decodes whole mono or stereo Ogg Vorbis tracks into memory. Streaming and fades remain unimplemented.
+- OpenAL streams mono or stereo Ogg Vorbis music. Call `IAudioPlayer::update()` each frame to refill the queue and advance fades. Long stalls can interrupt playback until the next update.
 
 ## Recommended Next Work
 
