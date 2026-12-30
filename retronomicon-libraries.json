@@ -11,6 +11,10 @@
     "RETRONOMICON_AUDIO_BACKEND": {
       "target": "Retronomicon::Audio",
       "default": "NONE"
+    },
+    "RETRONOMICON_SCRIPTING_BACKEND": {
+      "target": "Retronomicon::Scripting",
+      "default": "NONE"
     }
   },
   "repositories": {
@@ -272,6 +276,19 @@
         "RETRONOMICON_BUILD_PLATFORMER_DEMO": "ON"
       },
       "status": "example"
+    },
+    "lua": {
+      "repository": ".",
+      "subdirectory": "retronomicon-scripting",
+      "minimumCMake": "3.18",
+      "target": "Retronomicon::Lua",
+      "buildTarget": "retronomicon-scripting-lua",
+      "dependencies": [
+        "engine"
+      ],
+      "options": {
+        "RETRONOMICON_SCRIPTING_BACKEND": "LUA"
+      }
     }
   }
 }

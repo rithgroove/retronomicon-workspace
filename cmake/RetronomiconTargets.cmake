@@ -13,6 +13,11 @@ retronomicon_alias(Platformer retronomicon-platformer)
 retronomicon_alias(CardBattle retronomicon-card-battle)
 retronomicon_alias(PlatformerDemo platformer-demo-game)
 
+retronomicon_alias(Lua retronomicon-scripting-lua)
+if(RETRONOMICON_SCRIPTING_TARGET)
+    retronomicon_alias(Scripting ${RETRONOMICON_SCRIPTING_TARGET})
+endif()
+
 retronomicon_alias(SDL retronomicon-sdl)
 retronomicon_alias(OpenGL retronomicon-opengl)
 retronomicon_alias(Vulkan retronomicon-vulkan)

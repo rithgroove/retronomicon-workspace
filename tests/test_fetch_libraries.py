@@ -16,6 +16,13 @@ class LibrarySelection(unittest.TestCase):
     def plan(self, *names):
         return resolve(self.catalog, names)
 
+    def test_lua_uses_workspace_sources_and_engine(self):
+        plan = self.plan("lua")
+        self.assertEqual(plan["submodules"], self.plan("engine")["submodules"])
+        self.assertEqual(plan["options"]["RETRONOMICON_SCRIPTING_BACKEND"], "LUA")
+        self.assertEqual(self.plan("engine")["options"]["RETRONOMICON_SCRIPTING_BACKEND"], "NONE")
+        self.assertIn("Retronomicon::Lua", self.plan("lua", "vulkan")["targets"])
+
     def test_input_only(self):
         plan = self.plan("input")
         self.assertEqual(plan["submodules"], {".": ["retronomicon-input"]})

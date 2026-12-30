@@ -33,7 +33,7 @@ def main():
     data = json.loads(MANIFEST.read_text())
     libraries = data["libraries"]
     repos = repositories()
-    if {lib["repository"] for lib in libraries.values()} != set(repos):
+    if {lib["repository"] for lib in libraries.values()} - {"."} != set(repos):
         raise SystemExit("Library repositories must match the workspace submodules except wiki")
     for field in ("target", "buildTarget"):
         if len({lib[field] for lib in libraries.values()}) != len(libraries):

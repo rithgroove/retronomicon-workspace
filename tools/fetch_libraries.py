@@ -43,7 +43,8 @@ def resolve(catalog, requested, definitions=()):
                 raise ValueError(f"Conflicting choices for {key}: {options[key]} and {value}")
             options[key] = value
         repo = lib["repository"]
-        paths.setdefault(".", set()).add(repo)
+        if repo != ".":  # Workspace-owned modules already exist in this checkout.
+            paths.setdefault(".", set()).add(repo)
         children = set(lib.get("submodules", []))
         for target, path in lib.get("fallbackSubmodules", {}).items():
             if target not in provided:

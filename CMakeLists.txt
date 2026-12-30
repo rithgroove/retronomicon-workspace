@@ -18,6 +18,9 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(RETRONOMICON_GRAPHICS_BACKEND "NONE" CACHE STRING "Graphics backend: NONE, SDL, OPENGL, VULKAN, DIRECTX")
 set_property(CACHE RETRONOMICON_GRAPHICS_BACKEND PROPERTY STRINGS NONE SDL OPENGL VULKAN DIRECTX)
 
+set(RETRONOMICON_SCRIPTING_BACKEND "NONE" CACHE STRING "Scripting backend: NONE, LUA")
+set_property(CACHE RETRONOMICON_SCRIPTING_BACKEND PROPERTY STRINGS NONE LUA)
+
 set(RETRONOMICON_AUDIO_BACKEND "NONE" CACHE STRING "Audio backend: NONE, SDL_MIXER, OPENAL, XAUDIO2")
 set_property(CACHE RETRONOMICON_AUDIO_BACKEND PROPERTY STRINGS NONE SDL_MIXER OPENAL XAUDIO2)
 
@@ -65,6 +68,14 @@ add_subdirectory(retronomicon-input)
 add_subdirectory(retronomicon retronomicon_build)
 add_subdirectory(retronomicon-graphics/tests)
 add_subdirectory(retronomicon-input/tests)
+
+set(RETRONOMICON_SCRIPTING_TARGET "")
+if(RETRONOMICON_SCRIPTING_BACKEND STREQUAL "LUA")
+    add_subdirectory(retronomicon-scripting)
+    set(RETRONOMICON_SCRIPTING_TARGET retronomicon-scripting-lua)
+elseif(NOT RETRONOMICON_SCRIPTING_BACKEND STREQUAL "NONE")
+    message(FATAL_ERROR "Unknown RETRONOMICON_SCRIPTING_BACKEND: ${RETRONOMICON_SCRIPTING_BACKEND}")
+endif()
 
 set(RETRONOMICON_GRAPHICS_TARGET "")
 set(RETRONOMICON_AUDIO_TARGET "")
@@ -147,6 +158,10 @@ if(RETRONOMICON_BUILD_CONVERSATION_EXAMPLE AND RETRONOMICON_BUILD_PLATFORMER_DEM
     add_subdirectory(examples/rooftop-scoop)
 endif()
 
+if(RETRONOMICON_SCRIPTING_TARGET)
+    add_subdirectory(examples/scripting-console)
+endif()
+message(STATUS "Retronomicon scripting backend: ${RETRONOMICON_SCRIPTING_BACKEND}")
 message(STATUS "Retronomicon graphics backend: ${RETRONOMICON_GRAPHICS_BACKEND}")
 message(STATUS "Retronomicon audio backend: ${RETRONOMICON_AUDIO_BACKEND}")
 
