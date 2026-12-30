@@ -10,6 +10,9 @@
 #include "retronomicon/graphics/renderer/sdl_renderer.h"
 #include "retronomicon/input/sdl_raw_input.h"
 #include "retronomicon/manager/sdl_texture_manager.h"
+#elif defined(DEMO_VULKAN)
+#include "retronomicon/graphics/renderer/vulkan_renderer.h"
+#include <SDL.h>
 #else
 #include "retronomicon/graphics/opengl_window.h"
 #include "retronomicon/graphics/renderer/opengl_renderer.h"
@@ -214,6 +217,10 @@ int main(int argc, char** argv) try {
     sdl::graphics::renderer::SDLRenderer renderer(
         window.getSDLWindow(), output, width, height);
     sdl::manager::SDLTextureManager factory(output);
+#elif defined(DEMO_VULKAN)
+    SDL_SetMainReady();
+    vulkan::VulkanRenderer renderer("Retronomicon | Vulkan", width, height);
+    vulkan::VulkanTextureFactory factory;
 #else
     opengl::graphics::OpenGLWindow window("Retronomicon | OpenGL", width, height);
     opengl::graphics::renderer::OpenGLRenderer renderer(window.getGLFWwindow(), width, height);
@@ -238,7 +245,13 @@ int main(int argc, char** argv) try {
     auto lastPress = SDL_GetTicks();
 #endif
     do {
-#ifdef DEMO_SDL
+#ifdef DEMO_VULKAN
+        SDL_Event event;
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_QUIT || (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE))
+                return 0;
+        }
+#elif defined(DEMO_SDL)
         input.poll();
         if (input.isQuitRequested()) return 0;
         if (buttons && buttons->update(input)) lastPress = SDL_GetTicks();
@@ -253,7 +266,10 @@ int main(int argc, char** argv) try {
             break;
         }
 #endif
-    } while (!once && !renderer.shouldClose());
+#ifndef DEMO_VULKAN
+        if (renderer.shouldClose()) break;
+#endif
+    } while (!once);
     return 0;
 } catch (const std::exception& error) {
     std::cerr << "graphics-demo: " << error.what() << '\n';

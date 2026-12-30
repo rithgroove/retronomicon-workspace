@@ -150,6 +150,6 @@ endif()
 message(STATUS "Retronomicon graphics backend: ${RETRONOMICON_GRAPHICS_BACKEND}")
 message(STATUS "Retronomicon audio backend: ${RETRONOMICON_AUDIO_BACKEND}")
 
-if(RETRONOMICON_GRAPHICS_BACKEND MATCHES "^(SDL|OPENGL)$")
+if(RETRONOMICON_GRAPHICS_BACKEND MATCHES "^(SDL|OPENGL|VULKAN)$")
     add_subdirectory(examples/graphics-demo)
 endif()

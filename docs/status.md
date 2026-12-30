@@ -19,7 +19,7 @@ graphics, audio, and gameplay modules.
 | Graphics demo | `graphics-demo` | Explicit target for SDL and OpenGL. Pass `--once` to render a single frame. |
 | SDL graphics | `retronomicon-sdl` | Builds as a graphics/input/font backend. |
 | OpenGL graphics | `retronomicon-opengl` | Builds as a graphics/input/font backend. |
-| Vulkan graphics | `retronomicon-vulkan` | Builds as a scaffold using SDL for window/surface creation. |
+| Vulkan graphics | `retronomicon-vulkan` | Renders batched sprites in an SDL window. Run `vulkan-verification` and `graphics-demo --views` on a display. |
 | DirectX graphics | `retronomicon-directx` | Builds as a placeholder target. |
 | SDL_mixer audio | `retronomicon-audio-sdl-mixer` | Builds with SDL, OpenGL or no graphics driver. |
 | OpenAL audio | `retronomicon-audio-openal` | Builds with SDL, OpenGL or no graphics driver. |
@@ -139,7 +139,13 @@ clip reach the driver as one batch. OpenGL draws each batch with one call.
 
 `graphics-verification` now also covers nested clips, two cameras with UI, overlapping
 transparency inside one batch, and panel seams at 12 fractional zoom levels. All had
-zero mismatched pixels. The Vulkan scaffold still compiles.
+zero mismatched pixels.
+
+The [Vulkan driver](../drivers/graphics/vulkan/README.md) now runs the graphics demo.
+Its separate `vulkan-verification` target checks frame pixels, clipping, cropping,
+flipping, rotation, opacity, resizing and restart. The Linux run passed with
+synchronization validation enabled. Font rendering and a raw input adapter are
+still open, so the full `graphics-verification` suite remains SDL and OpenGL only.
 
 ## Phase 9 runtime safety
 

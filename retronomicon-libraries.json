@@ -28,7 +28,7 @@
     },
     "drivers/graphics/vulkan": {
       "url": "git@github.com:rithgroove/retronomicon-vulkan.git",
-      "revision": "05aaa8ff0c9f811c45d4e1b2156d8550df31179d"
+      "revision": "910a217997776ce364293515d5c215e7f5db5e1e"
     },
     "retronomicon": {
       "url": "git@github.com:rithgroove/retronomicon-core.git",
@@ -156,7 +156,7 @@
       "options": {
         "RETRONOMICON_GRAPHICS_BACKEND": "VULKAN"
       },
-      "status": "scaffold",
+      "status": "experimental",
       "submodules": [
         "external/SDL2",
         "external/vulkan"
