@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from fetch_libraries import MANIFEST, fetch, resolve
+from library_manifest import check_versions, tag_commit
 
 
 class LibrarySelection(unittest.TestCase):
@@ -78,6 +79,23 @@ class LibrarySelection(unittest.TestCase):
             with self.assertRaises(ValueError):
                 fetch(self.catalog, self.plan("input"), False)
             run.assert_not_called()
+
+    def test_versions_must_match_the_remote_tags(self):
+        repos = {"input": {"url": "u", "version": "0.0.1", "revision": "abc"}}
+        with patch("library_manifest.tag_commit", return_value="abc") as tag:
+            check_versions(repos)
+            tag.assert_called_once_with("u", "v0.0.1")
+        for commit in ("def", None):
+            with patch("library_manifest.tag_commit", return_value=commit), self.assertRaises(SystemExit):
+                check_versions(repos)
+        repos["input"]["version"] = None
+        with self.assertRaises(SystemExit):
+            check_versions(repos)
+
+    def test_tag_commit_reads_both_kinds_of_tags(self):
+        for output, commit in (("tag\trefs/tags/v1\nabc\trefs/tags/v1^{}", "abc"), ("abc\trefs/tags/v1", "abc"), ("", None)):
+            with patch("library_manifest.git", return_value=output):
+                self.assertEqual(tag_commit("u", "v1"), commit)
 
     def test_no_recursive_codec_fetch(self):
         plan = self.plan("sdl", "sdl-mixer")

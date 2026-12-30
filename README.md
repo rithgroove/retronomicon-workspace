@@ -34,7 +34,7 @@ should happen next, see `docs/status.md`.
 [retronomicon-libraries.json](retronomicon-libraries.json) catalogs the libraries
 available to games. Use `libraries` to look up a feature and follow its
 `dependencies` by ID. Each `repository` is a checkout path and a key into
-`repositories`, which stores its Git URL and pinned revision. For example,
+`repositories`, which stores its Git URL, version and pinned revision. For example,
 `core` and `engine` use the same checkout. Core builds from its `core/` subdirectory.
 A repository value of `.` refers to sources in this workspace, such as the scripting module.
 
@@ -97,6 +97,11 @@ Use Python 3.9+ to check URLs, staged revisions and dependencies with
 `python3 tools/library_manifest.py`. After staging a submodule update, run
 `python3 tools/library_manifest.py --update` and review the JSON diff.
 The update changes repository metadata only.
+
+Version `0.0.1` of a library is the tag `v0.0.1` in its repository. Both commands
+contact GitHub and fail if a tag is missing or is not the pinned commit. To move
+to a new version, push its tag, stage the submodule, set `version` in the
+manifest, then run the update.
 
 ## Build
 

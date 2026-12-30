@@ -80,7 +80,7 @@ def resolve(catalog, requested, definitions=()):
 
 
 def fetch(catalog, plan, shallow):
-    pins = repositories()
+    pins = repositories(catalog["repositories"])
     for path in plan["submodules"]["."]:
         if pins.get(path) != catalog["repositories"][path]:
             raise ValueError(f"Manifest and Git index disagree for {path}. Check tools/library_manifest.py")

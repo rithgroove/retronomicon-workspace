@@ -20,50 +20,62 @@
   "repositories": {
     "drivers/graphics/directx": {
       "url": "git@github.com:rithgroove/retronomicon-directx.git",
+      "version": "0.0.1",
       "revision": "ef55bbb6d158d8b789edfbccf49b04ba377885e5"
     },
     "drivers/graphics/opengl": {
       "url": "git@github.com:rithgroove/retronomicon-opengl.git",
+      "version": "0.0.1",
       "revision": "efdf9e213c0e0419c4f9891844d609263bda9281"
     },
     "drivers/graphics/sdl": {
       "url": "git@github.com:rithgroove/retronomicon-sdl.git",
+      "version": "0.0.1",
       "revision": "56bc41c9b48650696c2d8ad800bdf54287005c38"
     },
     "drivers/graphics/vulkan": {
       "url": "git@github.com:rithgroove/retronomicon-vulkan.git",
+      "version": "0.0.1",
       "revision": "910a217997776ce364293515d5c215e7f5db5e1e"
     },
     "retronomicon": {
       "url": "git@github.com:rithgroove/retronomicon-core.git",
+      "version": "0.0.1",
       "revision": "455cddfd8239d00487a4d7f7af76068e5464f983"
     },
     "retronomicon-audio": {
       "url": "git@github.com:rithgroove/retronomicon-audio.git",
+      "version": "0.0.1",
       "revision": "4edbab545ac15f9e2b50ebc79d234183cca03da7"
     },
     "retronomicon-card-battle": {
       "url": "git@github.com:rithgroove/retronomicon-card-battle.git",
+      "version": "0.0.1",
       "revision": "3ded5c3bf5d85b9a560ecaae6d147ee0e56a106c"
     },
     "retronomicon-conversation": {
       "url": "git@github.com:rithgroove/retronomicon-conversation.git",
+      "version": "0.0.1",
       "revision": "d8d6c043219826f9cd72d73eafca2b1768c821dd"
     },
     "retronomicon-graphics": {
       "url": "git@github.com:rithgroove/retronomicon-graphic.git",
+      "version": "0.0.1",
       "revision": "8d71383d0da9ff1e46b54b7e36df8a0d6a5526ba"
     },
     "retronomicon-input": {
       "url": "git@github.com:rithgroove/retronomicon-input.git",
+      "version": "0.0.1",
       "revision": "7d19504dcf1d4cbcdd6358c30939066902b5658a"
     },
     "retronomicon-platformer": {
       "url": "git@github.com:rithgroove/retronomicon-platformer.git",
+      "version": "0.0.1",
       "revision": "afb5e8b2d6cd428f32fb3a759833d45c71a70334"
     },
     "retronomicon-platformer-demo": {
       "url": "git@github.com:rithgroove/retronomicon-platformer-demo.git",
+      "version": "0.0.1",
       "revision": "ae1b83ef6a838c7e2d18747aea4b27a5658a02ad"
     }
   },
