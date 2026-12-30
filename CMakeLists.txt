@@ -166,6 +166,6 @@ message(STATUS "Retronomicon scripting backend: ${RETRONOMICON_SCRIPTING_BACKEND
 message(STATUS "Retronomicon graphics backend: ${RETRONOMICON_GRAPHICS_BACKEND}")
 message(STATUS "Retronomicon audio backend: ${RETRONOMICON_AUDIO_BACKEND}")
 
-if(RETRONOMICON_GRAPHICS_BACKEND MATCHES "^(SDL|OPENGL|VULKAN)$")
+if(RETRONOMICON_GRAPHICS_BACKEND MATCHES "^(SDL|OPENGL|VULKAN|DIRECTX)$")
     add_subdirectory(examples/graphics-demo)
 endif()

@@ -15,14 +15,14 @@ should happen next, see `docs/status.md`.
 - `drivers/graphics/sdl/`: SDL window, renderer, texture, font asset, and raw input backend.
 - `drivers/graphics/opengl/`: OpenGL/GLFW window, renderer, texture, font asset, and raw input backend.
 - `drivers/graphics/vulkan/`: [Vulkan sprite renderer](drivers/graphics/vulkan/README.md) with SDL window and surface creation.
-- `drivers/graphics/directx/`: DirectX backend placeholder target.
+- `drivers/graphics/directx/`: [Direct3D 11 driver](drivers/graphics/directx/README.md) for Windows with window, renderer, texture, font asset, and raw input backend.
 - [`retronomicon-scripting/`](retronomicon-scripting/README.md) provides optional Lua or Python gameplay scripts and a headless example.
 - `retronomicon-audio/`: audio backend targets for SDL_mixer, OpenAL, and XAudio2 scaffold.
 - `retronomicon-conversation/`: backend-neutral visual-novel conversation data and traversal module.
 - `retronomicon-platformer/`: platformer module: collision, movement, level files and the scene that plays a level.
 - `retronomicon-platformer-demo/`: small platformer on SDL or OpenGL ([how to play](retronomicon-platformer-demo/README.md)).
 - `retronomicon-card-battle/`: card battle module.
-- `examples/graphics-demo/` draws the same layered scene with SDL, OpenGL or Vulkan.
+- `examples/graphics-demo/` draws the same layered scene with SDL, OpenGL, Vulkan or DirectX.
 - `examples/conversation-console/`: backend-neutral conversation data example.
 - `examples/conversation-example/`: short visual novel with two endings, on SDL or OpenGL ([how to play](examples/conversation-example/README.md)).
 - `examples/rooftop-scoop/`: one game from both gameplay modules, a story followed by the platformer level ([how to play](examples/rooftop-scoop/README.md)).
@@ -43,10 +43,10 @@ A repository value of `.` refers to sources in this workspace, such as the scrip
 | Foundation | `Retronomicon::Core`, `Retronomicon::Graphics`, `Retronomicon::Input` |
 | Engine | `Retronomicon::Engine` |
 | Gameplay | `Retronomicon::Conversation`, `Retronomicon::Platformer` |
-| Graphics drivers | `Retronomicon::SDL`, `Retronomicon::OpenGL`, `Retronomicon::Vulkan` |
+| Graphics drivers | `Retronomicon::SDL`, `Retronomicon::OpenGL`, `Retronomicon::Vulkan`, `Retronomicon::DirectX` |
 | Scripting | `Retronomicon::Lua` or `Retronomicon::Python` via `Retronomicon::Scripting` |
 | Audio players | `Retronomicon::SDLMixer`, `Retronomicon::OpenAL` |
-| Scaffolds and placeholders | `Retronomicon::DirectX`, `Retronomicon::XAudio2` |
+| Scaffolds and placeholders | `Retronomicon::XAudio2` |
 | Legacy and example libraries | `Retronomicon::CardBattle`, `Retronomicon::PlatformerDemo` |
 
 Use the manifest's `target` in `target_link_libraries`. The workspace includes
@@ -131,7 +131,7 @@ Select a graphics backend:
 cmake -S . -B build-sdl -DRETRONOMICON_GRAPHICS_BACKEND=SDL
 cmake -S . -B build-opengl -DRETRONOMICON_GRAPHICS_BACKEND=OPENGL
 cmake -S . -B build-vulkan -DRETRONOMICON_GRAPHICS_BACKEND=VULKAN
-cmake -S . -B build-directx -DRETRONOMICON_GRAPHICS_BACKEND=DIRECTX
+cmake -S . -B build-directx -DRETRONOMICON_GRAPHICS_BACKEND=DIRECTX  # Windows only
 ```
 
 Select an audio backend:
@@ -412,7 +412,7 @@ The useful pieces are:
 - `asset/conversation/characters.json`: character database entry point.
 - `sandbox-opengl/main_conv.cpp`: minimal console traversal reference.
 - `retronomicon-conversation/`: active conversation loader, validation, and traversal state.
-- `examples/graphics-demo/` draws the same layered scene with SDL, OpenGL or Vulkan.
+- `examples/graphics-demo/` draws the same layered scene with SDL, OpenGL, Vulkan or DirectX.
 - `examples/conversation-console/`: active workspace console traversal target using the module API.
 - `sandbox/main.cpp` in this workspace: older graphical flow that loads
   characters, registers `ConversationCharacterModuleLoader`, loads conversation
@@ -450,6 +450,9 @@ cmake --build build-vulkan --target retronomicon-vulkan graphics-demo vulkan-ver
 # Requires a display and Vulkan loader
 ./build-vulkan/bin/vulkan-verification
 ./build-vulkan/bin/graphics-demo --once
+
+# DirectX, cross-built in Docker and run under Wine
+./build-windows.sh
 ```
 
 ## Credits

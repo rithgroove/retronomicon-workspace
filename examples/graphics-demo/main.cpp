@@ -13,6 +13,9 @@
 #elif defined(DEMO_VULKAN)
 #include "retronomicon/graphics/renderer/vulkan_renderer.h"
 #include <SDL.h>
+#elif defined(DEMO_DIRECTX)
+#include "retronomicon/graphics/renderer/directx_renderer.h"
+#include "retronomicon/manager/directx_texture_manager.h"
 #else
 #include "retronomicon/graphics/opengl_window.h"
 #include "retronomicon/graphics/renderer/opengl_renderer.h"
@@ -221,6 +224,11 @@ int main(int argc, char** argv) try {
     SDL_SetMainReady();
     vulkan::VulkanRenderer renderer("Retronomicon | Vulkan", width, height);
     vulkan::VulkanTextureFactory factory;
+#elif defined(DEMO_DIRECTX)
+    directx::DirectXWindow window("Retronomicon | DirectX", width, height);
+    directx::DirectXRenderer renderer(window);
+    directx::DirectXTextureManager factory;
+    if (benchmark) renderer.setVSync(false);
 #else
     opengl::graphics::OpenGLWindow window("Retronomicon | OpenGL", width, height);
     opengl::graphics::renderer::OpenGLRenderer renderer(window.getGLFWwindow(), width, height);
@@ -255,6 +263,8 @@ int main(int argc, char** argv) try {
         input.poll();
         if (input.isQuitRequested()) return 0;
         if (buttons && buttons->update(input)) lastPress = SDL_GetTicks();
+#elif defined(DEMO_DIRECTX)
+        window.pollEvents();
 #endif
         server.beginFrame();
         system::RenderSystem::submitScene(*root, server);

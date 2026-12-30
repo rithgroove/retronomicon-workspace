@@ -20,7 +20,7 @@
   "repositories": {
     "drivers/graphics/directx": {
       "url": "git@github.com:rithgroove/retronomicon-directx.git",
-      "revision": "d74cdf174a1916806735b1c30e9aa3aa626fde0e"
+      "revision": "ef55bbb6d158d8b789edfbccf49b04ba377885e5"
     },
     "drivers/graphics/opengl": {
       "url": "git@github.com:rithgroove/retronomicon-opengl.git",
@@ -177,13 +177,14 @@
       "target": "Retronomicon::DirectX",
       "buildTarget": "retronomicon-directx",
       "dependencies": [
-        "engine"
+        "engine",
+        "graphics",
+        "input"
       ],
       "options": {
         "RETRONOMICON_GRAPHICS_BACKEND": "DIRECTX"
       },
-      "status": "placeholder",
-      "interfaceOnly": true
+      "status": "experimental"
     },
     "sdl-mixer": {
       "repository": "retronomicon-audio",

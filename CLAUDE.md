@@ -36,7 +36,7 @@ The other suites are `retronomicon-graphics-tests`, `retronomicon-conversation-t
 
 Select backends with `-DRETRONOMICON_GRAPHICS_BACKEND=NONE|SDL|OPENGL|VULKAN|DIRECTX` and `-DRETRONOMICON_AUDIO_BACKEND=NONE|SDL_MIXER|OPENAL|XAUDIO2`. Audio and graphics selections are independent. SDL_mixer requires CMake 3.16 or newer. OpenAL Soft requires a C++20 compiler.
 
-`graphics-demo` and `graphics-verification` exist only for SDL and OpenGL. They need a display and are excluded from the default build and CTest, so build them by name. After changing drawing code or a driver, run both on each driver ([commands](README.md#compare-graphics-drivers)). `graphics-verification` checks framebuffer pixels.
+`graphics-demo` and `graphics-verification` exist for SDL, OpenGL and DirectX, and the demo also for Vulkan. They need a display and are excluded from the default build and CTest, so build them by name. After changing drawing code or a driver, run both on each driver ([commands](README.md#compare-graphics-drivers)). `graphics-verification` checks framebuffer pixels.
 
 There is no configured linter or formatter.
 
@@ -58,7 +58,7 @@ Keep platform APIs out of everything above the last line. The core and graphics 
 - **Render**: `RenderManager` opens the frame and `RenderSystem::submitScene` walks the entity tree once per `CameraComponent`, then once for `ScreenSpaceComponent` UI, calling `Renderable::submit(RenderingServer&)`. `RenderingServer` applies the camera and clips on submit. Its `endFrame()` sorts the queue and hands each batch to `IRenderer::renderBatch`. Components never call the renderer directly.
 - **Draw rules**: The sort is by view, layer, then Z-index, and is stable, so ties keep submission order. Batching only joins neighbours and must never reorder. Tint alpha is the only opacity and is applied once. Commands hold the texture reference until drawn. Hiding an entity hides its subtree, while hiding a component hides only that component.
 - **Coordinates**: Drivers receive viewports and clips in output pixels from the top left and convert as needed. `IRenderer::getWidth()` is output pixels, while `RenderingServer::getWidth()` is drawing units, which differ once a logical size is set.
-- **Drivers**: SDL and OpenGL are working. Vulkan is a scaffold and DirectX is a placeholder.
+- **Drivers**: SDL and OpenGL are working. Vulkan draws sprites but has no fonts or input. DirectX (Direct3D 11, Windows only) has all of them, but has only run under Wine. `./build-windows.sh` cross-builds and tests it in Docker.
 - **Conversation**: `retronomicon/conversation/` headers are the active, backend-neutral API (`ConversationLoader` → `ConversationDocument` → `ConversationState`). `DialogueScene` in the same module is the visual novel scene, and `examples/conversation-example/` is the game built on it.
 - **Platformer**: `retronomicon-platformer/` holds the rules (`PlatformerWorld`, fixed 1/60 s steps, with `PlayerController` for movement and `PlayerAttack` for the punches) and `PlatformerScene`, which draws them. `retronomicon-platformer-demo/` is the game built on it. Its `asset/sprite/` images are not cleared for publishing, so never use or package them. `examples/rooftop-scoop/` joins the story and this level in one game, and `examples/common/run_game.h` holds the startup code of the graphical examples. [sprite-requirement.md](sprite-requirement.md) describes the art to replace the placeholders. The [plan](wiki/Platformer-Plan.md) has the design and the steps still open.
 

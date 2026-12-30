@@ -12,7 +12,7 @@ if(TARGET Catch2::Catch2WithMain)
     retronomicon_register_tests(conversation-example-tests)
 endif()
 
-if(NOT RETRONOMICON_GRAPHICS_BACKEND MATCHES "^(SDL|OPENGL)$")
+if(NOT RETRONOMICON_GRAPHICS_BACKEND MATCHES "^(SDL|OPENGL|DIRECTX)$")
     return()
 endif()
 
@@ -34,7 +34,7 @@ if(RETRONOMICON_GRAPHICS_BACKEND STREQUAL "SDL")
                 ENVIRONMENT "SDL_VIDEODRIVER=dummy;SDL_RENDER_DRIVER=software" TIMEOUT 15)
         endforeach()
     endif()
-else()
+elseif(RETRONOMICON_GRAPHICS_BACKEND STREQUAL "OPENGL")
     target_link_libraries(conversation-example PRIVATE glad glfw)
 endif()
 

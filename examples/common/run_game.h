@@ -1,7 +1,7 @@
 #pragma once
 
 // Opens a window, sound and buttons with the drivers of this build. A program that includes
-// this defines EXAMPLE_SDL or EXAMPLE_OPENGL and links the drivers.
+// this defines EXAMPLE_SDL, EXAMPLE_OPENGL or EXAMPLE_DIRECTX and links the drivers.
 
 #include "retronomicon/graphics/texture/texture_manager.h"
 
@@ -11,6 +11,12 @@
 #include "retronomicon/graphics/sdl_window.h"
 #include "retronomicon/input/sdl_raw_input.h"
 #include "retronomicon/manager/sdl_texture_manager.h"
+#elif defined(EXAMPLE_DIRECTX)
+#include "retronomicon/asset/directx_font_asset.h"
+#include "retronomicon/graphics/directx_window.h"
+#include "retronomicon/graphics/renderer/directx_renderer.h"
+#include "retronomicon/input/win32_raw_input.h"
+#include "retronomicon/manager/directx_texture_manager.h"
 #else
 #include "retronomicon/asset/opengl_font_asset.h"
 #include "retronomicon/graphics/opengl_window.h"
@@ -82,6 +88,12 @@ int runGame(int argc, char** argv, const char* name, const char* title,
     sdl::manager::SDLTextureManager factory(window.getSDLRenderer());
     auto input = std::make_shared<sdl::input::SDLRawInput>(window.getSDLWindow());
     auto font = std::make_shared<sdl::asset::SDLFontAsset>(fontPath, fontSize);
+#elif defined(EXAMPLE_DIRECTX)
+    directx::DirectXWindow window(title, windowWidth, windowHeight);
+    auto renderer = std::make_shared<directx::DirectXRenderer>(window);
+    directx::DirectXTextureManager factory;
+    auto input = std::make_shared<directx::Win32RawInput>(window);
+    auto font = std::make_shared<directx::DirectXFontAsset>(fontPath, fontSize);
 #else
     opengl::graphics::OpenGLWindow window(title, windowWidth, windowHeight);
     auto renderer = std::make_shared<opengl::graphics::renderer::OpenGLRenderer>(

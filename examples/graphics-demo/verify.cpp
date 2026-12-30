@@ -1,4 +1,13 @@
 // Compare each driver's back buffer with the same expected pixel values.
+#ifdef DEMO_DIRECTX
+// Before the engine, whose headers import std::byte next to Windows' own byte.
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
 #include "retronomicon/component/camera_component.h"
 #include "retronomicon/component/clip_component.h"
 #include "retronomicon/component/screen_space_component.h"
@@ -13,6 +22,12 @@
 #include "retronomicon/graphics/renderer/sdl_renderer.h"
 #include "retronomicon/input/sdl_raw_input.h"
 #include "retronomicon/manager/sdl_texture_manager.h"
+#elif defined(DEMO_DIRECTX)
+#include "retronomicon/asset/directx_font_asset.h"
+#include "retronomicon/graphics/directx_texture.h"
+#include "retronomicon/graphics/renderer/directx_renderer.h"
+#include "retronomicon/input/win32_raw_input.h"
+#include "retronomicon/manager/directx_texture_manager.h"
 #else
 #include "retronomicon/asset/opengl_font_asset.h"
 #include "retronomicon/graphics/opengl_texture.h"
@@ -26,6 +41,7 @@
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <cstring>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
@@ -53,6 +69,9 @@ constexpr Pixel atlas[] = {
 #ifdef DEMO_SDL
 using Driver = sdl::graphics::renderer::SDLRenderer;
 using Font = sdl::asset::SDLFontAsset;
+#elif defined(DEMO_DIRECTX)
+using Driver = directx::DirectXRenderer;
+using Font = directx::DirectXFontAsset;
 #else
 using Driver = opengl::graphics::renderer::OpenGLRenderer;
 using Font = opengl::asset::OpenGLFontAsset;
@@ -75,6 +94,10 @@ public:
                                  frame.data(), width * sizeof(Pixel)) != 0) {
             throw std::runtime_error(SDL_GetError());
         }
+#elif defined(DEMO_DIRECTX)
+        const auto pixels = readPixels();
+        if (pixels.size() != frame.size() * sizeof(Pixel)) throw std::runtime_error("Direct3D readback failed");
+        std::memcpy(frame.data(), pixels.data(), pixels.size());
 #else
         glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, frame.data());
         if (glGetError() != GL_NO_ERROR) throw std::runtime_error("OpenGL readback failed");
@@ -227,6 +250,9 @@ bool resizeOutput(CaptureRenderer& renderer, Resize resize) {
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
 #ifdef DEMO_SDL
         SDL_PumpEvents();
+#elif defined(DEMO_DIRECTX)
+        MSG message;
+        while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) DispatchMessageW(&message);
 #else
         glfwPollEvents();
 #endif
@@ -238,7 +264,7 @@ bool resizeOutput(CaptureRenderer& renderer, Resize resize) {
         std::cout << "Resize: the output size did not change\n";
         return false;
     }
-#ifndef DEMO_SDL
+#ifdef DEMO_OPENGL
     // GLFW can report the new size before the GL back buffer has grown.
     // Present the cleared resize frame before capturing the corner pattern.
     renderer.Driver::show();
@@ -518,6 +544,14 @@ int main(int argc, char** argv) try {
     auto texture = std::make_shared<sdl::graphics::SDLTexture>(device, raw);
     if (SDL_UpdateTexture(raw, nullptr, atlas, 4 * sizeof(Pixel)) ||
         SDL_SetTextureBlendMode(raw, SDL_BLENDMODE_BLEND)) throw std::runtime_error(SDL_GetError());
+#elif defined(DEMO_DIRECTX)
+    directx::DirectXWindow window("Verify DirectX", width, height);
+    CaptureRenderer renderer(window);
+    auto factory = std::make_shared<directx::DirectXTextureManager>();
+    renderer.init();
+    const auto* atlasBytes = reinterpret_cast<const std::uint8_t*>(atlas);
+    auto texture = std::make_shared<directx::DirectXTexture>(
+        4, 4, std::vector<std::uint8_t>(atlasBytes, atlasBytes + sizeof(atlas)));
 #else
     opengl::graphics::OpenGLWindow window("Verify OpenGL", width, height);
     CaptureRenderer renderer(window.getGLFWwindow(), width, height);
@@ -550,6 +584,11 @@ int main(int argc, char** argv) try {
     const bool resized = resizeOutput(renderer, [&] {
 #ifdef DEMO_SDL
         SDL_SetWindowSize(window.getSDLWindow(), 480, 160);
+#elif defined(DEMO_DIRECTX)
+        RECT area{0, 0, 480, 160};
+        AdjustWindowRectEx(&area, GetWindowLongW(window.getHandle(), GWL_STYLE), FALSE, 0);
+        SetWindowPos(window.getHandle(), nullptr, 0, 0, area.right - area.left, area.bottom - area.top,
+                     SWP_NOMOVE | SWP_NOZORDER);
 #else
         glfwSetWindowSize(window.getGLFWwindow(), 480, 160);
 #endif
@@ -575,6 +614,10 @@ int main(int argc, char** argv) try {
         SDL_Event event{};
         event.type = SDL_QUIT;
         SDL_PushEvent(&event);
+    });
+#elif defined(DEMO_DIRECTX)
+    const bool quitPassed = verifyQuit(std::make_shared<directx::Win32RawInput>(window), [&] {
+        PostMessageW(window.getHandle(), WM_CLOSE, 0, 0);
     });
 #else
     const bool quitPassed = verifyQuit(std::make_shared<opengl::input::GLFWRawInput>(window.getGLFWwindow()), [&] {

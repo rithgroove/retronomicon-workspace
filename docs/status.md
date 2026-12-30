@@ -22,7 +22,7 @@ graphics, audio, and gameplay modules.
 | Lua scripting | `retronomicon-scripting-lua` | Select `RETRONOMICON_SCRIPTING_BACKEND=LUA` for [entity scripts and the console example](../retronomicon-scripting/README.md). |
 | Python scripting | `retronomicon-scripting-python` | Select `RETRONOMICON_SCRIPTING_BACKEND=PYTHON` with CPython 3.9+ development files. See the [setup guide](../retronomicon-scripting/README.md). |
 | Vulkan graphics | `retronomicon-vulkan` | Renders batched sprites in an SDL window. Run `vulkan-verification` and `graphics-demo --views` on a display. |
-| DirectX graphics | `retronomicon-directx` | Builds as a placeholder target. |
+| DirectX graphics | `retronomicon-directx` | Direct3D 11 window, renderer, fonts and input for Windows. Tested with [MinGW and Wine](#directx-driver) only. |
 | SDL_mixer audio | `retronomicon-audio-sdl-mixer` | Builds with SDL, OpenGL or no graphics driver. |
 | OpenAL audio | `retronomicon-audio-openal` | Builds with SDL, OpenGL or no graphics driver. |
 | XAudio2 audio | `retronomicon-audio-xaudio2` | Scaffold only. |
@@ -148,6 +148,25 @@ Its separate `vulkan-verification` target checks frame pixels, clipping, croppin
 flipping, rotation, opacity, resizing and restart. The Linux run passed with
 synchronization validation enabled. Font rendering and a raw input adapter are
 still open, so the full `graphics-verification` suite remains SDL and OpenGL only.
+
+## DirectX driver
+
+The [Direct3D 11 driver](../drivers/graphics/directx/README.md) replaces the placeholder.
+`./build-windows.sh` cross-builds the workspace with MinGW-w64 GCC 14 and runs it under
+Wine 10 with Mesa's software OpenGL on a virtual display.
+
+| Check, 30 December 2026 | Result |
+| --- | --- |
+| All nine test suites, including eight driver tests | Passed |
+| `graphics-verification` on DirectX | No mismatched pixels |
+| `graphics-demo --views` and `rooftop-scoop`, captured from the virtual screen | Drawn correctly |
+| `conversation-example --once` and `rooftop-scoop --once` | Exit status 0 |
+| `graphics-verification` on SDL and OpenGL after the shared changes | No mismatched pixels |
+
+Still open: a run on real Windows with a GPU, a build with Visual Studio, a physical gamepad,
+scaled displays and recovery from a lost device. `platformer-demo` does not support this
+driver yet. There is no sound on it, because XAudio2 is a scaffold and the other audio
+players have not been tried on Windows.
 
 ## Phase 9 runtime safety
 

@@ -17,7 +17,7 @@ if(TARGET Catch2::Catch2WithMain)
     retronomicon_register_tests(rooftop-scoop-tests)
 endif()
 
-if(NOT RETRONOMICON_GRAPHICS_BACKEND MATCHES "^(SDL|OPENGL)$")
+if(NOT RETRONOMICON_GRAPHICS_BACKEND MATCHES "^(SDL|OPENGL|DIRECTX)$")
     return()
 endif()
 
@@ -33,7 +33,7 @@ target_compile_definitions(rooftop-scoop PRIVATE
 if(RETRONOMICON_GRAPHICS_BACKEND STREQUAL "SDL")
     target_link_libraries(rooftop-scoop PRIVATE SDL2 SDL2_ttf)
     target_compile_definitions(rooftop-scoop PRIVATE SDL_MAIN_HANDLED)
-else()
+elseif(RETRONOMICON_GRAPHICS_BACKEND STREQUAL "OPENGL")
     target_link_libraries(rooftop-scoop PRIVATE glad glfw)
 endif()
 
